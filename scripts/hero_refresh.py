@@ -45,11 +45,12 @@ def fit(words, limit):
     return out
 
 ATTRS = {}
-KEEP = ("title", "module", "position", "client_id", "access", "language", "published", "showtitle")
+KEEP = ("title", "module", "position", "client_id", "access", "language", "published", "showtitle", "params")
 
 def patch(content):
     body = {k: ATTRS[k] for k in KEEP if k in ATTRS}
     body["content"] = content
+    note("PATCH fields: " + ", ".join(sorted(body)) + " | params=" + json.dumps(ATTRS.get("params"))[:300])
     try:
         return joomla("PATCH", body)
     except urllib.error.HTTPError as e:
