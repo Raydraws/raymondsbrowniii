@@ -44,9 +44,23 @@ def fit(words, limit):
         out = t
     return out
 
+ATTRS = {}
+KEEP = ("title", "module", "position", "client_id", "access", "language", "published", "showtitle")
+
+def patch(content):
+    body = {k: ATTRS[k] for k in KEEP if k in ATTRS}
+    body["content"] = content
+    try:
+        return joomla("PATCH", body)
+    except urllib.error.HTTPError as e:
+        note(f"PATCH failed {e.code}: " + e.read().decode("utf-8", "replace")[:600])
+        raise
+
 def get_content():
     _, txt = joomla()
     attrs = json.loads(txt)["data"]["attributes"]
+    global ATTRS
+    ATTRS = attrs
     for k in ("content", "content_html"):
         if attrs.get(k):
             return attrs[k]
@@ -146,12 +160,12 @@ def main():
     note("Cards: " + " | ".join(f'{p["word"]}: {p["title"]}' for p in data["pieces"]))
     if DRY:
         note("DRY RUN: nothing written."); return
-    joomla("PATCH", {"content": new})
+    patch(new)
     chk = get_content()
     mm = re.search(r'data-rsb-hx-data="([^"]*)"', chk)
     good = 'data-rsb-hx="1"' in chk and mm and len(json.loads(html.unescape(mm.group(1)))["pieces"]) == 4
     if not good:
-        joomla("PATCH", {"content": original})
+        patch(original)
         sys.exit("Hero refresh failed verification; restored previous version.")
     note("Hero updated.")
 
