@@ -26,6 +26,11 @@ jobs:
               -A 'Mozilla/5.0 (compatible; CollectiveSiteCheck)' "https://$d/" || true)
             code=${code:-000}
             note=""
+            # Shopify answers 403 to GitHub's servers even when the store is fine
+            if [ "$d" = "shop.raydraws.com" ] && [ "$code" = "403" ]; then
+              echo "OK  $d (403 from Shopify bot shield, store reachable)"
+              continue
+            fi
             if [ "$code" -lt 200 ] || [ "$code" -ge 400 ]; then
               note="HTTP $code"
             elif grep -qiE 'viagra|cialis|casino|payday loan|replica watches' /tmp/page.html; then
