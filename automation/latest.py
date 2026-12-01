@@ -39,7 +39,7 @@ def jsend(path, method, data):
     return json.loads(http(HUB + "/api/index.php/v1/" + path, method, data, {"X-Joomla-Token": TOKEN, "Accept": "application/vnd.api+json"}))
 
 def articles(cat):
-    r = jget(f"content/articles?filter[category]={cat}&list[limit]=60&list[fullordering]=a.created DESC")
+    r = jget(f"content/articles?filter[category]={cat}&list[limit]=60&list[fullordering]=a.created%20DESC")
     return [dict(a["attributes"], id=a.get("id")) for a in r["data"]]
 
 def slug(s):
