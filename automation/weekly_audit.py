@@ -2,7 +2,7 @@
 """Weekly site audit. Stdlib only. Env: ACCEPT=1 to accept current state as the new baseline.
 Looks for exploit signs, exposed files, expiring certs, dead links and changes since the last approved baseline.
 Writes report.md only if something needs attention (the workflow turns it into a GitHub issue = email)."""
-import json, os, re, socket, ssl, urllib.request, urllib.error
+import json, os, re, socket, ssl, time, urllib.request, urllib.error
 from datetime import datetime, timezone
 from urllib.parse import urljoin, urlparse
 
@@ -52,6 +52,8 @@ def ext_hosts(body, host):
 def audit(host, base):
     hi, lo, snap = [], [], {}
     st, body = get(f"https://{host}/")
+    if st in (403, 429, 503): time.sleep(45); st, body = get(f"https://{host}/")   # bot protection / rate limit: wait and retry once
+    if st in (403, 429): return [], [f"blocked the audit bot (HTTP {st}); the daily check covers whether it is up"], snap
     if st != 200: return [f"homepage returned {st or 'no response'}"], lo, snap
     low = body.lower()
     for name, rx in PATTERNS.items():
@@ -92,6 +94,7 @@ def main():
     base = json.load(open(BASE)) if os.path.exists(BASE) else {}
     new_base, lines, flagged = dict(base), [], 0
     for h in SITES:
+        time.sleep(3)
         hi, lo, snap = audit(h, base)
         if snap and (ACCEPT or h not in base): new_base[h] = snap
         print(("ISSUE " if hi else "note  " if lo else "ok    ") + h, flush=True)
