@@ -172,8 +172,15 @@ def parse_attr(content):
     m = re.search(r'data-rsb-hx-data="([^"]*)"', content)
     return json.loads(html.unescape(m.group(1)))
 
+SKIP = {"id", "checked_out", "checked_out_time", "asset_id", "modified", "created", "typeAlias", "content"}
+def save_mod(mod, content):
+    body = {k: v for k, v in mod.items() if k not in SKIP and v is not None}
+    body["content"] = content
+    jsend(f"modules/site/{HERO_ID}", "PATCH", body)
+
 def refresh_hero(products, eps, walk):
     mod = jget(f"modules/site/{HERO_ID}")["data"]["attributes"]
+    log("hero module fields:", sorted(mod))
     content = mod["content"]; data = parse_attr(content)
     new = build_hero(data, products, eps, walk)
     strip = lambda d: {k: v for k, v in d.items() if k != "updated"}
@@ -181,10 +188,10 @@ def refresh_hero(products, eps, walk):
     new["updated"] = NOW.astimezone(ZoneInfo("UTC")).isoformat(timespec="seconds")
     out = render(content, new)
     if DRY: log("DRY would update hero; now lines:", [l["text"] for l in new["now"]]); return
-    jsend(f"modules/site/{HERO_ID}", "PATCH", {"content": out})
+    save_mod(mod, out)
     chk = jget(f"modules/site/{HERO_ID}")["data"]["attributes"]["content"]
     if 'data-rsb-hx="1"' not in chk or len(parse_attr(chk)["pieces"]) != 4:
-        jsend(f"modules/site/{HERO_ID}", "PATCH", {"content": content})
+        save_mod(mod, content)
         raise SystemExit("hero write failed verification; restored previous version")
     log("hero updated")
 
