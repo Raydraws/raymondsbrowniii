@@ -1,0 +1,66 @@
+{
+ "25degreesofstability.com": {
+  "ext_hosts": [],
+  "title": "Home"
+ },
+ "a-semble-it.com": {
+  "ext_hosts": [],
+  "title": "Home"
+ },
+ "ambertheauthor.com": {
+  "ext_hosts": [],
+  "title": "Home"
+ },
+ "artbyraybrown.com": {
+  "ext_hosts": [],
+  "title": "Paintings &amp; Fine Art - Art by Ray Brown"
+ },
+ "cgstalents.com": {
+  "ext_hosts": [
+   "img1.wsimg.com"
+  ],
+  "title": ""
+ },
+ "designbyraybrown.com": {
+  "ext_hosts": [],
+  "title": "Cleveland Web &amp; Graphic Design - Design by Ray Brown"
+ },
+ "jamilabrown.com": {
+  "ext_hosts": [],
+  "title": "Homepage"
+ },
+ "raydraws.com": {
+  "ext_hosts": [],
+  "title": "Cartoon Illustration &amp; Character Art - Raydraws"
+ },
+ "raymondsbrowniii.com": {
+  "ext_hosts": [
+   "open.spotify.com"
+  ],
+  "title": "Artist, Designer &amp; Creative Director - Raymond S. Brown III"
+ },
+ "raysbeats.com": {
+  "ext_hosts": [],
+  "title": "Ray's Beats | Beats, Leases &amp; Custom Production by Ray Brown"
+ },
+ "raysnjays.com": {
+  "ext_hosts": [],
+  "title": "Graphic Tees &amp; Apparel - Rays-N-Jays"
+ },
+ "thebeshertgroup.com": {
+  "ext_hosts": [],
+  "title": "Welcome to The Beshert Group"
+ },
+ "thelovecraftingcompany.com": {
+  "ext_hosts": [],
+  "title": "Home"
+ },
+ "titastreats.com": {
+  "ext_hosts": [],
+  "title": "Tita's Treats | Cookies, Cakes &amp; Cheesecakes in Northeast Ohio"
+ },
+ "yourdreamstoreality.com": {
+  "ext_hosts": [],
+  "title": "HOME"
+ }
+}
