@@ -19,5 +19,6 @@ jobs:
         with: { python-version: "3.12" }
       - run: python automation/beats_release.py
         env:
-          SHOPIFY_TOKEN: ${{ secrets.SHOPIFY_TOKEN }}
+          SHOPIFY_CLIENT_ID: ${{ secrets.SHOPIFY_CLIENT_ID }}
+          SHOPIFY_CLIENT_SECRET: ${{ secrets.SHOPIFY_CLIENT_SECRET }}
           DRY_RUN: ${{ github.event_name == 'schedule' && '0' || inputs.dry_run }}

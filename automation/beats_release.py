@@ -13,13 +13,26 @@ VER = os.environ.get("SHOPIFY_API_VERSION", "2026-10")
 DRY = os.environ.get("DRY_RUN", "1") != "0"
 PUBS = ["gid://shopify/Publication/119091691591", "gid://shopify/Publication/119091789895"]
 FEED = "https://shop.raydraws.com/collections/beats/products.json?limit=250"
+ACCESS = ""
 TODAY = datetime.now(ZoneInfo("America/New_York")).date().isoformat()
 log = lambda *a: print(*a, flush=True)
+
+def get_token():
+    """Dev Dashboard apps: swap client id + secret for a short-lived token. Falls back to SHOPIFY_TOKEN."""
+    cid, sec = os.environ.get("SHOPIFY_CLIENT_ID", ""), os.environ.get("SHOPIFY_CLIENT_SECRET", "")
+    if not (cid and sec): return TOKEN
+    body = json.dumps({"client_id": cid, "client_secret": sec, "grant_type": "client_credentials"}).encode()
+    req = urllib.request.Request(f"https://{STORE}/admin/oauth/access_token", data=body, method="POST",
+        headers={"Content-Type": "application/json", "User-Agent": "rsb-automation/1.0"})
+    try:
+        return json.loads(urllib.request.urlopen(req, timeout=30).read())["access_token"]
+    except urllib.error.HTTPError as e:
+        raise SystemExit(f"Token exchange failed, HTTP {e.code}: {e.read().decode()[:300]}")
 
 def gql(q, v=None):
     req = urllib.request.Request(f"https://{STORE}/admin/api/{VER}/graphql.json",
         data=json.dumps({"query": q, "variables": v or {}}).encode(), method="POST",
-        headers={"Content-Type": "application/json", "X-Shopify-Access-Token": TOKEN, "User-Agent": "rsb-automation/1.0"})
+        headers={"Content-Type": "application/json", "X-Shopify-Access-Token": ACCESS, "User-Agent": "rsb-automation/1.0"})
     try:
         r = json.loads(urllib.request.urlopen(req, timeout=30).read())
     except urllib.error.HTTPError as e:
@@ -44,7 +57,9 @@ def tag_val(tags, prefix):
         if t.startswith(prefix): return t[len(prefix):]
 
 def main():
-    if not TOKEN: raise SystemExit("SHOPIFY_TOKEN missing")
+    global ACCESS
+    ACCESS = get_token()
+    if not ACCESS: raise SystemExit("No Shopify credentials set")
     log("beats", TODAY, "DRY" if DRY else "LIVE")
     nodes = gql('{ products(first:100, query:"status:draft tag:queue") { nodes { id title handle tags } } }')["products"]["nodes"]
     due = []
