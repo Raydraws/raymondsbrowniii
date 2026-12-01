@@ -22,8 +22,12 @@ def http(url, method="GET", data=None, headers=None, timeout=30):
     body = json.dumps(data).encode() if data is not None else None
     if body: h["Content-Type"] = "application/json"
     req = urllib.request.Request(url, data=body, method=method, headers=h)
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read().decode("utf-8", "replace")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        print("HTTP", e.code, url.split("?")[0], "->", e.read().decode("utf-8", "replace")[:600], flush=True)
+        raise
 
 def ok200(url):
     try:
