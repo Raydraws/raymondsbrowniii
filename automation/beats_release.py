@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Daily beat release. Stdlib only. Env: SHOPIFY_TOKEN, SHOPIFY_STORE, DRY_RUN (default 1).
+Publishes DRAFT products tagged `queue` whose `released:YYYY-MM-DD` tag is today or earlier (America/New_York):
+preview URL must return 200 -> drop `queue`, ensure `members`, set ACTIVE, publish to both sales channels, verify in products.json.
+Exit 1 if anything was held or failed, so GitHub emails the owner."""
+import json, os, sys, urllib.request, urllib.error
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+STORE = os.environ.get("SHOPIFY_STORE", "1ybdai-hd.myshopify.com")
+TOKEN = os.environ.get("SHOPIFY_TOKEN", "")
+VER = os.environ.get("SHOPIFY_API_VERSION", "2026-10")
+DRY = os.environ.get("DRY_RUN", "1") != "0"
+PUBS = ["gid://shopify/Publication/119091691591", "gid://shopify/Publication/119091789895"]
+FEED = "https://shop.raydraws.com/collections/beats/products.json?limit=250"
+TODAY = datetime.now(ZoneInfo("America/New_York")).date().isoformat()
+log = lambda *a: print(*a, flush=True)
+
+def gql(q, v=None):
+    req = urllib.request.Request(f"https://{STORE}/admin/api/{VER}/graphql.json",
+        data=json.dumps({"query": q, "variables": v or {}}).encode(), method="POST",
+        headers={"Content-Type": "application/json", "X-Shopify-Access-Token": TOKEN, "User-Agent": "rsb-automation/1.0"})
+    try:
+        r = json.loads(urllib.request.urlopen(req, timeout=30).read())
+    except urllib.error.HTTPError as e:
+        raise SystemExit(f"HTTP {e.code}: {e.read().decode()[:400]}")
+    if r.get("errors"): raise SystemExit(f"GraphQL errors: {json.dumps(r['errors'])[:500]}")
+    return r["data"]
+
+def mut(q, v, key):
+    d = gql(q, v)[key]
+    if d.get("userErrors"): raise RuntimeError(json.dumps(d["userErrors"])[:400])
+    return d
+
+def head_ok(url):
+    try:
+        req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "rsb-automation/1.0"})
+        return urllib.request.urlopen(req, timeout=20).status == 200
+    except Exception:
+        return False
+
+def tag_val(tags, prefix):
+    for t in tags:
+        if t.startswith(prefix): return t[len(prefix):]
+
+def main():
+    if not TOKEN: raise SystemExit("SHOPIFY_TOKEN missing")
+    log("beats", TODAY, "DRY" if DRY else "LIVE")
+    nodes = gql('{ products(first:100, query:"status:draft tag:queue") { nodes { id title handle tags } } }')["products"]["nodes"]
+    due = []
+    for p in nodes:
+        d = tag_val(p["tags"], "released:")
+        if d and d <= TODAY: due.append(p)
+    if not due: log("nothing due"); return
+    problems = []
+    for p in sorted(due, key=lambda x: tag_val(x["tags"], "released:")):
+        prev = tag_val(p["tags"], "preview:")
+        if not prev or not head_ok(prev):
+            log("HELD (no preview):", p["title"]); problems.append(p["title"]); continue
+        if DRY: log("DRY would release:", p["title"]); continue
+        try:
+            mut("mutation($id:ID!,$t:[String!]!){tagsRemove(id:$id,tags:$t){userErrors{message}}}", {"id": p["id"], "t": ["queue"]}, "tagsRemove")
+            if "members" not in p["tags"]:
+                mut("mutation($id:ID!,$t:[String!]!){tagsAdd(id:$id,tags:$t){userErrors{message}}}", {"id": p["id"], "t": ["members"]}, "tagsAdd")
+            mut("mutation($p:ProductUpdateInput!){productUpdate(product:$p){userErrors{message}}}", {"p": {"id": p["id"], "status": "ACTIVE"}}, "productUpdate")
+            mut("mutation($id:ID!,$i:[PublicationInput!]!){publishablePublish(id:$id,input:$i){userErrors{message}}}",
+                {"id": p["id"], "i": [{"publicationId": x} for x in PUBS]}, "publishablePublish")
+        except Exception as e:
+            log("FAILED:", p["title"], e); problems.append(p["title"]); continue
+        feed = json.loads(urllib.request.urlopen(urllib.request.Request(FEED, headers={"User-Agent": "rsb-automation/1.0"}), timeout=30).read())
+        if any(x["handle"] == p["handle"] for x in feed["products"]): log("released:", p["title"])
+        else: log("released but not yet in feed:", p["title"])
+    if problems: sys.exit("Held/failed: " + ", ".join(problems))
+
+if __name__ == "__main__":
+    main()
