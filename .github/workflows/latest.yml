@@ -1,0 +1,21 @@
+name: Hub latest + hero
+on:
+  schedule:
+    - cron: "30 12 * * *"   # 7:30 AM ET (EST)
+    - cron: "30 17 * * *"   # watchdog: fallback post if still nothing in 30h
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "1 = preview only, 0 = write"
+        default: "1"
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python automation/latest.py
+        env:
+          HUB_TOKEN: ${{ secrets.HUB_TOKEN }}
+          DRY_RUN: ${{ github.event_name == 'schedule' && '0' || inputs.dry_run }}
