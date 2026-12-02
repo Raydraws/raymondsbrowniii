@@ -3,6 +3,7 @@ on:
   schedule:
     - cron: "30 12 * * *"   # 7:30 AM ET (EST)
     - cron: "30 17 * * *"   # watchdog: fallback post if still nothing in 30h
+    - cron: '0 16 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
