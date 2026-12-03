@@ -35,7 +35,7 @@ jobs:
           beats=$(job beats.yml); hub=$(job latest.yml)
           total=$(grep -cE '^(ok|DOWN)' sites.txt || true); up=$(grep -c '^ok' sites.txt || true)
           down=$(grep '^DOWN' sites.txt | sed 's/^DOWN */- /' || true)
-          if [ "$SITES" = success ] && [ "$beats" = ok ] && [ "$hub" = ok ]; then head="✅ All clear"; else head="⚠️ Needs a look"; fi
+          if [ "$SITES" = success ] && ! echo "$beats $hub" | grep -q FAILED; then head="✅ All clear"; else head="⚠️ Needs a look"; fi
           {
             echo "**$head — $(TZ=America/New_York date '+%a %b %-d, %-I:%M %p ET')**"
             echo
@@ -45,10 +45,9 @@ jobs:
             echo "- Hub Updates + hero: $hub"
           } > summary.md
           cat summary.md
-          num=$(gh issue list --state open --search 'in:title "Daily all-clear"' --json number -q '.[0].number')
+          num=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" -q '[.[] | select(.title == "Daily all-clear")][0].number // empty')
           if [ -z "$num" ]; then
-            gh issue create --title "Daily all-clear" --body "Each morning's summary is posted here as a comment (GitHub emails each one). Keep this issue open."
-            num=$(gh issue list --state open --search 'in:title "Daily all-clear"' --json number -q '.[0].number')
+            num=$(basename "$(gh issue create --title "Daily all-clear" --body "Each morning's summary is posted here as a comment (GitHub emails each one). Keep this issue open.")")
           fi
           gh issue comment "$num" --body-file summary.md
       - name: Fail the run if a site is down (sends GitHub's failure email too)
