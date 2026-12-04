@@ -47,6 +47,13 @@
   "ext_hosts": [],
   "title": "Graphic Tees &amp; Apparel - Rays-N-Jays"
  },
+ "shop.raydraws.com": {
+  "ext_hosts": [
+   "cdn.shopify.com",
+   "shop.app"
+  ],
+  "title": "Art By Ray Brown"
+ },
  "thebeshertgroup.com": {
   "ext_hosts": [],
   "title": "Welcome to The Beshert Group"
