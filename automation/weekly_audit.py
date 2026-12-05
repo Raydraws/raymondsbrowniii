@@ -52,9 +52,11 @@ def ext_hosts(body, host):
 def audit(host, base):
     hi, lo, snap = [], [], {}
     st, body = get(f"https://{host}/")
-    if st in (403, 429, 503): time.sleep(45); st, body = get(f"https://{host}/")   # bot protection / rate limit: wait and retry once
+    if st in (0, 403, 429, 503): time.sleep(45); st, body = get(f"https://{host}/")   # timeout, bot protection or rate limit: wait and retry once
+    if st == 0: time.sleep(60); st, body = get(f"https://{host}/")   # slow shared host: one more try
     if st in (403, 429): return [], [f"blocked the audit bot (HTTP {st}); the daily check covers whether it is up"], snap
-    if st != 200: return [f"homepage returned {st or 'no response'}"], lo, snap
+    if st == 0: return [], ["homepage did not answer the audit bot after 3 tries; the daily check covers whether it is up"], snap
+    if st != 200: return [f"homepage returned {st}"], lo, snap
     low = body.lower()
     for name, rx in PATTERNS.items():
         if re.search(rx, low): hi.append(name)
