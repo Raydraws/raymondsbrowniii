@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Daily beat release. Stdlib only. Env: SHOPIFY_TOKEN, SHOPIFY_STORE, DRY_RUN (default 1).
 Publishes DRAFT products tagged `queue` whose `released:YYYY-MM-DD` tag is today or earlier (America/New_York):
-preview URL must return 200 -> drop `queue`, ensure `members`, set ACTIVE, publish to both sales channels, verify in products.json.
+preview URL must return 200 -> drop `queue` and `members`, set ACTIVE, publish to both sales channels, verify in products.json.
+Then rotates the free shelf (runs every day, even with nothing due): non-members hear only FREE_SLOTS beats.
+The newest released beats stay free; any older free beat gets the `members` tag. The newest free beat carries
+the `latest` tag, which the site's badge script turns into the "Latest" stroke + badge.
 Exit 1 if anything was held or failed, so GitHub emails the owner."""
 import json, os, sys, urllib.request, urllib.error
 from datetime import datetime
@@ -14,6 +17,8 @@ DRY = os.environ.get("DRY_RUN", "1") != "0"
 PUBS = ["gid://shopify/Publication/119091691591", "gid://shopify/Publication/119091789895"]
 FEED = "https://shop.raydraws.com/collections/beats/products.json?limit=250"
 ACCESS = ""
+FREE_SLOTS = int(os.environ.get("FREE_SLOTS", "3"))
+BEATS_Q = "status:active product_type:'Music - Beat License'"
 TODAY = datetime.now(ZoneInfo("America/New_York")).date().isoformat()
 log = lambda *a: print(*a, flush=True)
 
@@ -56,6 +61,29 @@ def tag_val(tags, prefix):
     for t in tags:
         if t.startswith(prefix): return t[len(prefix):]
 
+def tag(pid, tags, add=True):
+    key = "tagsAdd" if add else "tagsRemove"
+    mut("mutation($id:ID!,$t:[String!]!){%s(id:$id,tags:$t){userErrors{message}}}" % key, {"id": pid, "t": tags}, key)
+
+def rotate_free():
+    """Keep exactly the FREE_SLOTS most recently published free beats open; lock older ones; move `latest`."""
+    nodes = gql('query($q:String!){ products(first:100, query:$q) { nodes { id title tags publishedAt } } }', {"q": BEATS_Q})["products"]["nodes"]
+    free = sorted([p for p in nodes if "members" not in p["tags"] and p.get("publishedAt")],
+                  key=lambda p: p["publishedAt"], reverse=True)
+    keep, lock = free[:FREE_SLOTS], free[FREE_SLOTS:]
+    log("free shelf:", ", ".join(p["title"] for p in keep) or "(none)")
+    newest = keep[0]["id"] if keep else None
+    for p in lock:
+        log(("DRY would lock:" if DRY else "locked (members):"), p["title"])
+        if not DRY: tag(p["id"], ["members"])
+    for p in nodes:
+        has = "latest" in p["tags"]
+        if p["id"] == newest and not has:
+            log(("DRY would badge:" if DRY else "latest badge ->"), p["title"])
+            if not DRY: tag(p["id"], ["latest"])
+        elif p["id"] != newest and has:
+            if not DRY: tag(p["id"], ["latest"], add=False)
+
 def main():
     global ACCESS
     ACCESS = get_token()
@@ -66,8 +94,8 @@ def main():
     for p in nodes:
         d = tag_val(p["tags"], "released:")
         if d and d <= TODAY: due.append(p)
-    if not due: log("nothing due"); return
     problems = []
+    if not due: log("nothing due")
     for p in sorted(due, key=lambda x: tag_val(x["tags"], "released:")):
         prev = tag_val(p["tags"], "preview:")
         if not prev or not head_ok(prev):
@@ -75,8 +103,8 @@ def main():
         if DRY: log("DRY would release:", p["title"]); continue
         try:
             mut("mutation($id:ID!,$t:[String!]!){tagsRemove(id:$id,tags:$t){userErrors{message}}}", {"id": p["id"], "t": ["queue"]}, "tagsRemove")
-            if "members" not in p["tags"]:
-                mut("mutation($id:ID!,$t:[String!]!){tagsAdd(id:$id,tags:$t){userErrors{message}}}", {"id": p["id"], "t": ["members"]}, "tagsAdd")
+            # new drops go on the free shelf; rotate_free() then locks the oldest free beat
+            mut("mutation($id:ID!,$t:[String!]!){tagsRemove(id:$id,tags:$t){userErrors{message}}}", {"id": p["id"], "t": ["members"]}, "tagsRemove")
             mut("mutation($p:ProductUpdateInput!){productUpdate(product:$p){userErrors{message}}}", {"p": {"id": p["id"], "status": "ACTIVE"}}, "productUpdate")
             mut("mutation($id:ID!,$i:[PublicationInput!]!){publishablePublish(id:$id,input:$i){userErrors{message}}}",
                 {"id": p["id"], "i": [{"publicationId": x} for x in PUBS]}, "publishablePublish")
@@ -85,6 +113,10 @@ def main():
         feed = json.loads(urllib.request.urlopen(urllib.request.Request(FEED, headers={"User-Agent": "rsb-automation/1.0"}), timeout=30).read())
         if any(x["handle"] == p["handle"] for x in feed["products"]): log("released:", p["title"])
         else: log("released but not yet in feed:", p["title"])
+    try:
+        rotate_free()
+    except Exception as e:
+        log("ROTATE FAILED:", e); problems.append("free-shelf rotation")
     if problems: sys.exit("Held/failed: " + ", ".join(problems))
 
 if __name__ == "__main__":
