@@ -4,7 +4,7 @@ Publishes DRAFT products tagged `queue` whose `released:YYYY-MM-DD` tag is today
 preview URL must return 200 -> drop `queue` and `members`, set ACTIVE, publish to both sales channels, verify in products.json.
 Then rotates the free shelf (runs every day, even with nothing due): non-members hear only FREE_SLOTS beats.
 The newest released beats stay free; any older free beat gets the `members` tag. The newest free beat carries
-the `latest` tag, which the site's badge script turns into the "Latest" stroke + badge.
+the `genre:latest` tag, which the site's custom.css turns into the "Latest" stroke + badge.
 Exit 1 if anything was held or failed, so GitHub emails the owner."""
 import json, os, sys, urllib.request, urllib.error
 from datetime import datetime
@@ -18,6 +18,8 @@ PUBS = ["gid://shopify/Publication/119091691591", "gid://shopify/Publication/119
 FEED = "https://shop.raydraws.com/collections/beats/products.json?limit=250"
 ACCESS = ""
 FREE_SLOTS = int(os.environ.get("FREE_SLOTS", "3"))
+# genre:latest (not plain "latest") so the site's existing card code puts it in data-tags; CSS styles that
+LATEST = "genre:latest"
 BEATS_Q = "status:active product_type:'Music - Beat License'"
 TODAY = datetime.now(ZoneInfo("America/New_York")).date().isoformat()
 log = lambda *a: print(*a, flush=True)
@@ -77,12 +79,12 @@ def rotate_free():
         log(("DRY would lock:" if DRY else "locked (members):"), p["title"])
         if not DRY: tag(p["id"], ["members"])
     for p in nodes:
-        has = "latest" in p["tags"]
+        has = LATEST in p["tags"]
         if p["id"] == newest and not has:
             log(("DRY would badge:" if DRY else "latest badge ->"), p["title"])
-            if not DRY: tag(p["id"], ["latest"])
+            if not DRY: tag(p["id"], [LATEST])
         elif p["id"] != newest and has:
-            if not DRY: tag(p["id"], ["latest"], add=False)
+            if not DRY: tag(p["id"], [LATEST, "latest"], add=False)
 
 def main():
     global ACCESS
