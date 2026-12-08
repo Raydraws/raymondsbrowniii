@@ -1,0 +1,46 @@
+name: Bridge discover (read-only)
+on:
+  push:
+    branches: [ops/bridge-stream]
+    paths: [ops/bridge-stream/discover.flag]
+permissions:
+  contents: write
+concurrency:
+  group: bridge-discover
+  cancel-in-progress: false
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up SSH
+        env:
+          CI_SSH_KEY: ${{ secrets.CI_SSH_KEY }}
+          SSH_CONFIG: ${{ secrets.SSH_CONFIG }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          for v in CI_SSH_KEY SSH_CONFIG SSH_KNOWN_HOSTS; do
+            [ -n "${!v}" ] || { echo "Secret $v is not set"; exit 1; }
+          done
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$CI_SSH_KEY" > ~/.ssh/ci_key
+          printf '%s\n' "$SSH_CONFIG" > ~/.ssh/config
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/ci_key ~/.ssh/config ~/.ssh/known_hosts
+      - name: Look around (changes nothing on the server)
+        run: |
+          {
+            echo "== home dirs"; ssh rsb3b 'ls -d ~/*/ 2>&1'
+            echo "== up.php"; ssh rsb3b 'find ~ -maxdepth 3 -name up.php 2>&1'
+            echo "== src"; ssh rsb3b 'ls ~/foc-bridge-private/src 2>&1 | head -40'
+            echo "== config keys (names only)"; ssh rsb3b "grep -oE \"'[a-z_]+' *=>\" ~/foc-bridge-private/config.php 2>&1 | head -40"
+            echo "== beats dirs"; ssh rsb3b 'ls -d ~/beats-master ~/beats-master/previews ~/*/beats-master 2>&1 | head'
+          } > ops/bridge-stream/discovery.txt 2>&1
+      - name: Save result to the branch
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add ops/bridge-stream/discovery.txt
+          git commit -m "Bridge discovery result [skip ci]" || echo "nothing to commit"
+          git push origin HEAD:ops/bridge-stream
