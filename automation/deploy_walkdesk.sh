@@ -21,7 +21,7 @@ ssh $BR "set -e; mkdir -p ~/backups ~/foc-bridge-private/data/walkdesk; chmod 70
   [ -f ~/bridge.raymondsbrowniii.com/walkdesk.php ] && cp -a ~/bridge.raymondsbrowniii.com/walkdesk.php ~/backups/walkdesk-$TS.php || true
   [ -f ~/foc-bridge-private/data/walkdesk/state.json ] && cp -a ~/foc-bridge-private/data/walkdesk/state.json ~/backups/walkdesk-state-$TS.json || true
   [ -s ~/foc-bridge-private/data/walkdesk/secret ] || { umask 077; openssl rand -hex 32 > ~/foc-bridge-private/data/walkdesk/secret; }" || fail "bridge setup"
-scp -q bridge-walkdesk/walkdesk.php $BR:bridge.raymondsbrowniii.com/walkdesk.php || fail "bridge copy"
+scp -q bridge-walkdesk/walkdesk.php bridge-walkdesk/walklib.json $BR:bridge.raymondsbrowniii.com/ || fail "bridge copy"
 echo "bridge updated"
 echo "== hub"
 ssh $HUB "set -e; mkdir -p '$ROOT/walk-desk'; [ -f '$ROOT/walk-desk/index.php' ] && cp -a '$ROOT/walk-desk/index.php' '$ROOT/walk-desk/index.php.bak-$TS' || true" || fail "hub folder"
