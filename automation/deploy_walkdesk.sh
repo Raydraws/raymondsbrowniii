@@ -12,6 +12,9 @@ echo "bridge folders ok"
 ROOT=$(ssh -o BatchMode=yes -o ConnectTimeout=15 $HUB 'for d in $(find "$HOME" -maxdepth 4 -path "*/plugins/system/rsbsppb" -type d 2>/dev/null); do echo "${d%/plugins/system/rsbsppb}"; done')
 [ "$(printf '%s\n' "$ROOT" | grep -c .)" = 1 ] || fail "need exactly one hub web root, found: $(printf '%s\n' "$ROOT" | grep -c .)"
 echo "hub web root found (1)"
+OV="$ROOT/templates/shaper_helixultimate/html/com_users/profile/default.php"
+ssh $HUB "test -d '$ROOT/templates/shaper_helixultimate' && test -f '$ROOT/components/com_users/tmpl/profile/default.php'" || fail "hub template folder or Joomla profile layout not found"
+ssh $HUB "test -f '$OV'" && echo "hub: profile override present (would update)" || echo "hub: profile override not installed yet (would install)"
 ssh $HUB "test -f '$ROOT/walk-desk/index.php'" && echo "hub: walk-desk already installed (would update)" || echo "hub: walk-desk not installed yet (would install)"
 ssh $BR 'test -f ~/bridge.raymondsbrowniii.com/walkdesk.php' && echo "bridge: endpoint already installed (would update)" || echo "bridge: endpoint not installed yet (would install)"
 [ "$APPLY" = 1 ] || { echo "(dry run: nothing changed)"; exit 0; }
@@ -27,6 +30,8 @@ echo "== hub"
 ssh $HUB "set -e; mkdir -p '$ROOT/walk-desk'; [ -f '$ROOT/walk-desk/index.php' ] && cp -a '$ROOT/walk-desk/index.php' '$ROOT/walk-desk/index.php.bak-$TS' || true" || fail "hub folder"
 scp -q hub-walkdesk/*.php hub-walkdesk/.htaccess $HUB:"$ROOT/walk-desk/" || fail "hub copy"
 ssh $HUB "rm -f '$ROOT/walk-desk/setpw.php'"
+ssh $HUB "set -e; mkdir -p '$(dirname "$OV")'; if [ -f '$OV' ] && ! grep -q 'Walk Desk "My page"' '$OV'; then cp -a '$OV' '$OV.bak-$TS'; fi" || fail "override backup"
+scp -q hub-override/com_users/profile/default.php $HUB:"$OV" || fail "override copy"
 ssh $BR 'cat ~/foc-bridge-private/data/walkdesk/secret' | ssh $HUB "umask 077; cat > '$ROOT/walk-desk/.secret.tmp' && cd '$ROOT/walk-desk' && php -r '
 \$old = is_file(\"config.php\") ? (require \"config.php\") : [];
 \$c = [\"bridge_url\" => \"https://bridge.raymondsbrowniii.com/walkdesk.php\", \"secret\" => trim(file_get_contents(\".secret.tmp\")), ];
