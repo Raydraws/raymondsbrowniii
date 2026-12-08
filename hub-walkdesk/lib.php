@@ -72,31 +72,15 @@ function joomla_user(): ?array {
     return ['id' => (int)$r['userid'], 'name' => $r['name'], 'username' => $r['username'], 'email' => $r['email'], 'registered' => $r['registerDate'], 'lastvisit' => $r['lastvisitDate'], 'params' => (string)$r['params'], 'super' => (int)$g->fetchColumn() > 0];
   } catch (Throwable $e) { $GLOBALS['wd_authErr'] = true; return null; }
 }
-/** Gate: Super Users only (signed in on the site). A hidden Walk Desk password stays as a back door until the site login is confirmed working. */
+/** Gate: Super Users only (signed in on the site). */
 function require_login(array $cfg): void {
   if (isset($_GET['out'])) { $_SESSION = []; header('Location: /index.php?option=com_users&view=login'); exit; }
   $_SESSION['csrf'] = $_SESSION['csrf'] ?? bin2hex(random_bytes(16));
   $u = joomla_user();
   if ($u && $u['super']) { $GLOBALS['wd_user'] = $u; return; }
-  if (isset($_GET['pw']) || !empty($_SESSION['ok'])) { require_password_login($cfg); return; }
   http_response_code(403);
   $msg = !empty($GLOBALS['wd_authErr']) ? 'Could not check your site login just now. Try again in a minute.' : ($u ? 'This account is not a Super User, so it cannot open Walk Desk.' : 'Walk Desk is for Super Users. Log in with your site account first.');
   echo '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content="noindex"><title>Walk Desk</title><body style="font-family:system-ui;background:#E9E4DA;color:#311D00;display:grid;place-items:center;min-height:100vh;margin:0"><div style="display:grid;gap:14px;width:min(360px,86vw);text-align:center"><b style="font-size:28px">Walk Desk</b><span>' . h($msg) . '</span><a href="/index.php?option=com_users&view=login&return=' . base64_encode('/walk-desk/') . '" style="background:#311D00;color:#fff;padding:10px 14px;border-radius:6px;text-decoration:none">Log in to the site</a></div>';
-  exit;
-}
-/** Gate: shows the password page and exits unless signed in. */
-function require_password_login(array $cfg): void {
-  if (isset($_GET['out'])) { $_SESSION = []; session_destroy(); header('Location: /walk-desk/'); exit; }
-  if (!empty($_SESSION['ok'])) return;
-  $err = '';
-  if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $lock = sys_get_temp_dir() . '/walkdesk-fail-' . md5($_SERVER['REMOTE_ADDR'] ?? '');
-    $fails = is_file($lock) && filemtime($lock) > time() - 900 ? (int)file_get_contents($lock) : 0;
-    if ($fails >= 8) $err = 'Too many tries. Wait 15 minutes.';
-    elseif (!empty($cfg['pw_hash']) && password_verify((string)($_POST['pw'] ?? ''), $cfg['pw_hash'])) { session_regenerate_id(true); $_SESSION['ok'] = 1; $_SESSION['csrf'] = bin2hex(random_bytes(16)); @unlink($lock); header('Location: ' . strtok($_SERVER['REQUEST_URI'], '?')); exit; }
-    else { file_put_contents($lock, (string)($fails + 1)); usleep(800000); $err = 'Nope.'; }
-  }
-  echo '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Walk Desk</title><body style="font-family:system-ui;background:#E9E4DA;color:#311D00;display:grid;place-items:center;min-height:100vh;margin:0"><form method=post style="display:grid;gap:12px;width:min(320px,86vw)"><b style="font-size:28px">Walk Desk</b><input type=password name=pw placeholder=Password autofocus style="padding:12px;border:2px solid #311D00;border-radius:8px"><button style="padding:12px;background:#FF3C00;color:#fff;border:0;border-radius:8px;font-weight:700">Open</button><i>' . h($err) . '</i></form>';
   exit;
 }
 function post_guard(): void { if ($_SERVER['REQUEST_METHOD'] === 'POST' && !hash_equals($_SESSION['csrf'] ?? '', (string)($_POST['csrf'] ?? ''))) { http_response_code(400); exit('Bad token'); } }
