@@ -20,19 +20,5 @@ jobs:
           printf '%s\n' "$SSH_CONFIG" > ~/.ssh/config
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/ci_key ~/.ssh/config ~/.ssh/known_hosts
-      - name: Check the Joomla API from the bridge (prints status codes only)
-        run: |
-          ssh rsb3b php <<'PHP'
-          <?php
-          $c = require getenv('HOME') . '/foc-bridge-private/config.php';
-          $s = $c['sites']['hub'] ?? null; if (!$s) { echo "no hub site in config\n"; exit; }
-          echo "hub config fields: " . implode(',', array_keys($s)) . "\n";
-          $base = rtrim($s['base_url'] ?? '', '/');
-          foreach (['X-Joomla-Token' => $s['token'] ?? '', 'Authorization' => 'Bearer ' . ($s['token'] ?? '')] as $k => $v) {
-            $ch = curl_init("$base/api/index.php/v1/content/articles/61");
-            curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20, CURLOPT_HTTPHEADER => ["$k: $v", 'Accept: application/vnd.api+json']]);
-            $r = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
-            $j = json_decode((string)$r, true);
-            echo "$k => HTTP $code title=" . ($j['data']['attributes']['title'] ?? '(none)') . " state=" . ($j['data']['attributes']['state'] ?? '?') . " catid=" . ($j['data']['attributes']['catid'] ?? '?') . "\n";
-          }
-          PHP
+      - name: Probe the Joomla API from the bridge (prints names and counts only)
+        run: ssh rsb3b php < automation/probe.php
