@@ -21,6 +21,8 @@ foreach (glob($bounce . '/* - CLEAN.wav') ?: [] as $f) { $t = basename($f, ' - C
 $tracks = [];
 foreach (glob($prev . '/*-preview.mp3') ?: [] as $f) { $slug = basename($f, '-preview.mp3'); $tracks[$slug] = ['slug' => $slug, 'title' => $titles[$slug] ?? ucfirst($slug), 'file' => basename($f)]; }
 ksort($tracks);
+$libFile = __DIR__ . '/walklib.json';
+foreach ((is_file($libFile) ? json_decode((string)file_get_contents($libFile), true) : []) ?: [] as $L) $tracks[$L['slug']] = ['slug' => $L['slug'], 'title' => $L['title'], 'file' => $L['file'], 'kind' => 'library', 'made' => $L['made']];
 $file = $data . '/state.json';
 $state = is_file($file) ? (json_decode((string)file_get_contents($file), true) ?: []) : [];
 $state += ['used' => [], 'notes' => [], 'queue' => []];
