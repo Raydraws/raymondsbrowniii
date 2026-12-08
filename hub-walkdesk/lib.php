@@ -72,9 +72,16 @@ function joomla_user(): ?array {
     return ['id' => (int)$r['userid'], 'name' => $r['name'], 'username' => $r['username'], 'email' => $r['email'], 'registered' => $r['registerDate'], 'lastvisit' => $r['lastvisitDate'], 'params' => (string)$r['params'], 'super' => (int)$g->fetchColumn() > 0];
   } catch (Throwable $e) { $GLOBALS['wd_authErr'] = true; return null; }
 }
+/** Ends the visitor's site login: removes their Joomla session row(s) so the cookie no longer signs them in. */
+function wd_logout(): void {
+  $d = joomla_db(); if (!$d) return;
+  $ids = []; foreach ($_COOKIE as $k => $v) if ($k !== 'walkdesk' && is_string($v) && preg_match('/^[A-Za-z0-9,-]{20,128}$/', $v)) $ids[] = $v;
+  if (!$ids) return;
+  try { $d['pdo']->prepare("DELETE FROM {$d['p']}session WHERE client_id = 0 AND session_id IN (" . implode(',', array_fill(0, count($ids), '?')) . ")")->execute($ids); } catch (Throwable $e) {}
+}
 /** Gate: Super Users only (signed in on the site). */
 function require_login(array $cfg): void {
-  if (isset($_GET['out'])) { $_SESSION = []; header('Location: /index.php?option=com_users&view=login'); exit; }
+  if (isset($_GET['out'])) { wd_logout(); $_SESSION = []; header('Location: /'); exit; }
   $_SESSION['csrf'] = $_SESSION['csrf'] ?? bin2hex(random_bytes(16));
   $u = joomla_user();
   if ($u && $u['super']) { $GLOBALS['wd_user'] = $u; return; }

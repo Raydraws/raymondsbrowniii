@@ -56,3 +56,4 @@ if ($u) {
 echo '<div class="grid">'
   . $card('/walk-desk/morning.php', 'Morning Walk', 'Every From the Walk entry in one place: play the beat, see which walk it scored, edit the words paragraph by paragraph, tidy with one click, start a new walk by typing it, and queue music for the next ones. ' . count($w) . ' published walks, ' . ($d2 ? count($d2['tracks']) : 0) . ' tracks.', true, $icon)
   . $card('', 'Photos and videos', 'Add, view and remove each walk\'s media (deletes go to a 30-day trash).', false) . '</div>';
+echo '<p style="text-align:center;margin-top:28px"><a class="btn" href="/walk-desk/?out=1">Log out</a></p>';
