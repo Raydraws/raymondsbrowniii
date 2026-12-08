@@ -12,6 +12,8 @@ echo "bridge folders ok"
 ROOT=$(ssh -o BatchMode=yes -o ConnectTimeout=15 $HUB 'for d in $(find "$HOME" -maxdepth 4 -path "*/plugins/system/rsbsppb" -type d 2>/dev/null); do echo "${d%/plugins/system/rsbsppb}"; done')
 [ "$(printf '%s\n' "$ROOT" | grep -c .)" = 1 ] || fail "need exactly one hub web root, found: $(printf '%s\n' "$ROOT" | grep -c .)"
 echo "hub web root found (1)"
+echo "hub: login/profile menu items (read-only)"
+ssh $HUB "cd '$ROOT' && php -r 'require \"configuration.php\"; \$j=new JConfig(); \$d=new PDO(\"mysql:host=\".\$j->host.\";dbname=\".\$j->db.\";charset=utf8mb4\",\$j->user,\$j->password); foreach(\$d->query(\"SELECT id,title,alias,link,published,params FROM \".\$j->dbprefix.\"menu WHERE client_id=0 AND link LIKE \\\"%com_users%\\\"\") as \$r){\$p=json_decode(\$r[\"params\"],true)?:[]; echo \$r[\"id\"].\" | \".\$r[\"title\"].\" | /\".\$r[\"alias\"].\" | \".\$r[\"link\"].\" | pub=\".\$r[\"published\"].\" | login_redirect=\".(\$p[\"login_redirect_url\"]??\"\").\"/\".(\$p[\"login_redirect_menuitem\"]??\"\").\"\\n\";}'" 2>&1 | head -20
 ssh $HUB "test -f '$ROOT/walk-desk/index.php'" && echo "hub: walk-desk already installed (would update)" || echo "hub: walk-desk not installed yet (would install)"
 ssh $BR 'test -f ~/bridge.raymondsbrowniii.com/walkdesk.php' && echo "bridge: endpoint already installed (would update)" || echo "bridge: endpoint not installed yet (would install)"
 [ "$APPLY" = 1 ] || { echo "(dry run: nothing changed)"; exit 0; }
