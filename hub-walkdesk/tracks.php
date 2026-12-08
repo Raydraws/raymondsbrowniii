@@ -38,7 +38,7 @@ foreach ($labels as $k => $l) echo '<option value="' . $k . '"' . ($k === $sort 
 echo '</select><noscript><button>Go</button></noscript> <span class=tag>' . count(array_filter($list, fn($t) => $t['all'])) . ' used, ' . count(array_filter($list, fn($t) => !$t['all'])) . ' unused</span></form>';
 if ($d['queue']) { echo '<div class=card style="margin:12px 0"><b>Queue for upcoming walks</b>'; foreach ($d['queue'] as $x) echo '<form method=post action="?sort=' . h($sort) . '&p=' . $p . '"><span>Walk ' . (int)$x['walk'] . ': ' . h($bySlug[$x['slug']]['title'] ?? $x['slug']) . '</span><input type=hidden name=csrf value="' . $csrf . '"><input type=hidden name=slug value="' . h($x['slug']) . '"><input type=hidden name=walk value=' . (int)$x['walk'] . '><button name=do value=queue_remove>Remove</button></form>'; echo '</div>'; }
 $q = []; foreach ($d['queue'] as $x) $q[$x['slug']][] = $x['walk'];
-$per = 3; $pages = max(1, (int)ceil(count($list) / $per)); $p = min($pages, $p);
+$per = 9; $pages = max(1, (int)ceil(count($list) / $per)); $p = min($pages, $p);
 echo '<div class="grid" style="margin-top:12px">';
 foreach (array_slice($list, ($p - 1) * $per, $per) as $t) {
   $s = $t['slug']; $act = '?sort=' . h($sort) . '&p=' . $p; $hid = '<input type=hidden name=csrf value="' . $csrf . '"><input type=hidden name=slug value="' . h($s) . '">';
