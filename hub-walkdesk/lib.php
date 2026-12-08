@@ -63,13 +63,32 @@ function require_login(array $cfg): void {
   exit;
 }
 function post_guard(): void { if ($_SERVER['REQUEST_METHOD'] === 'POST' && !hash_equals($_SESSION['csrf'] ?? '', (string)($_POST['csrf'] ?? ''))) { http_response_code(400); exit('Bad token'); } }
+/** The hub's own header, footer and styles, read from the live homepage (cached 1 hour). Empty array = fall back to the plain page. */
+function site_shell(): array {
+  $cache = __DIR__ . '/.shell-cache.json';
+  if (is_file($cache) && time() - filemtime($cache) < 3600) { $c = json_decode((string)file_get_contents($cache), true); if (is_array($c) && !empty($c['header'])) return $c; }
+  $html = fetch_url('https://raymondsbrowniii.com/'); $sh = [];
+  if (strlen($html) > 5000 && preg_match('#<head[^>]*>(.*?)</head>#is', $html, $hd) && preg_match('#<header id="sp-header".*?</header>#is', $html, $hh) && preg_match('#<footer id="sp-footer".*?</footer>#is', $html, $ft)) {
+    preg_match_all('#<link[^>]+rel=["\']stylesheet["\'][^>]*>|<style\b[^>]*>.*?</style>#is', $hd[1], $css);
+    preg_match('#<body[^>]*class="([^"]*)"#i', $html, $bc); preg_match('#<div class="offcanvas-menu.*?</div>\s*</div>\s*</div>#is', $html, $oc);
+    preg_match_all('#<script[^>]+src=[^>]*></script>#i', $html, $js);
+    $sh = ['css' => implode("\n", $css[0]), 'header' => $hh[0], 'footer' => $ft[0], 'cls' => $bc[1] ?? '', 'js' => implode("\n", $js[0])];
+    @file_put_contents($cache, json_encode($sh));
+  }
+  return $sh;
+}
 function page_top(string $title, string $active = ''): void {
-  echo '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>' . h($title) . ' · Walk Desk</title><style>
-:root{--bg:#E9E4DA;--ink:#311D00;--o:#FF3C00}body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);margin:0;padding:16px;max-width:1100px;margin:auto}
-h1{font-size:34px;margin:8px 0}nav{display:flex;gap:14px;flex-wrap:wrap;margin:4px 0 14px}nav a{color:var(--ink);font-weight:600;text-decoration:none;padding:6px 0;border-bottom:3px solid transparent}nav a.on{border-color:var(--o)}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}@media(max-width:820px){.grid{grid-template-columns:1fr}}
-.card{background:#fff;border-radius:14px 14px 14px 0;padding:14px;display:grid;gap:10px;align-content:start}form{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-input[type=text],input[type=number],select{padding:8px;border:1px solid var(--ink);border-radius:6px;max-width:100%}button,.btn{padding:8px 12px;background:var(--ink);color:#fff;border:0;border-radius:6px;text-decoration:none;font-size:14px}.o{background:var(--o)}
-audio{width:100%}a{color:var(--o)}.chip{display:flex;gap:8px;align-items:center;font-size:13px}.tag{font-size:12px;background:#E9E4DA;border-radius:99px;padding:2px 8px}.dim{opacity:.6}</style><body><h1>Walk Desk</h1><nav>'
+  $sh = site_shell(); $GLOBALS['wd_shell'] = $sh;
+  echo '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content="noindex,nofollow"><title>' . h($title) . ' · Walk Desk</title>' . ($sh['css'] ?? '') . '<style>
+.wd{--bg:#E9E4DA;--ink:#311D00;--o:#FF3C00;font-family:system-ui,sans-serif;color:var(--ink);max-width:1100px;margin:auto;padding:24px 16px 40px}' . ($sh ? '' : 'body{background:#E9E4DA;margin:0}') . '
+.wd h1{font-size:34px;margin:8px 0}.wd nav{display:flex;gap:14px;flex-wrap:wrap;margin:4px 0 14px}.wd nav a{color:var(--ink);font-weight:600;text-decoration:none;padding:6px 0;border-bottom:3px solid transparent}.wd nav a.on{border-color:var(--o)}
+.wd .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}@media(max-width:820px){.wd .grid{grid-template-columns:1fr}}
+.wd .card{background:#fff;border-radius:14px 14px 14px 0;padding:14px;display:grid;gap:10px;align-content:start}.wd form{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.wd input[type=text],.wd input[type=number],.wd input[type=password],.wd select,.wd textarea{padding:8px;border:1px solid var(--ink);border-radius:6px;max-width:100%}.wd button,.wd .btn{padding:8px 12px;background:var(--ink);color:#fff;border:0;border-radius:6px;text-decoration:none;font-size:14px;cursor:pointer}.wd .o{background:var(--o)}
+.wd audio{width:100%}.wd a{color:var(--o)}.wd .chip{display:flex;gap:8px;align-items:center;font-size:13px}.wd .tag{font-size:12px;background:#E9E4DA;border-radius:99px;padding:2px 8px}.wd .dim{opacity:.6}</style>'
+    . '<body' . ($sh ? ' class="' . h($sh['cls']) . '"' : '') . '>' . ($sh ? '<div class="body-wrapper"><div class="body-innerwrapper">' . $sh['header'] . '<section id="sp-main-body" style="background:#E9E4DA">' : '') . '<div class="wd"><h1>Walk Desk</h1><nav>'
     . '<a class="' . ($active === 'home' ? 'on' : '') . '" href="/walk-desk/">Home</a><a class="' . ($active === 'walks' ? 'on' : '') . '" href="/walk-desk/walks.php">Walk content</a><a class="' . ($active === 'tracks' ? 'on' : '') . '" href="/walk-desk/tracks.php">Walk tracks</a><a href="/walk-desk/?out=1">Sign out</a></nav>';
+  register_shutdown_function(function () {
+    $sh = $GLOBALS['wd_shell'] ?? []; echo '</div>' . ($sh ? '</section>' . $sh['footer'] . '</div></div>' . $sh['js'] : '');
+  });
 }
