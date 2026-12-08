@@ -33,6 +33,7 @@ file_put_contents(\"config.php\", \"<?php return \" . var_export(\$c, true) . \"
 echo "hub updated"
 echo "== smoke test"
 c=$(curl -s -o /dev/null -w '%{http_code}' -m 20 -d '{"action":"get"}' https://bridge.raymondsbrowniii.com/walkdesk.php); [ "$c" = 401 ] && echo "bridge refuses unsigned calls (401) ok" || fail "bridge unsigned call returned $c (want 401)"
-curl -s -m 20 https://www.raymondsbrowniii.com/walk-desk/ | grep -q 'type=password' && echo "hub shows the password page ok" || fail "hub walk-desk page not showing the password form"
+c=$(curl -s -o /tmp/wd-gate.html -w '%{http_code}' -m 20 https://www.raymondsbrowniii.com/walk-desk/); { [ "$c" = 403 ] && grep -q 'Super Users' /tmp/wd-gate.html; } && echo "hub gate shows the Super Users page (403) ok" || fail "hub walk-desk page returned $c, not the Super Users gate"
+curl -s -m 20 "https://www.raymondsbrowniii.com/walk-desk/?pw=1" | grep -q 'type=password' && echo "back-door password page ok" || fail "?pw=1 password page missing"
 B=$(curl -s -m 20 https://www.raymondsbrowniii.com/walk-desk/config.php); case "$B" in *bridge_url*|*pw_hash*|*\$2y\$*) fail "config.php is readable over the web";; *) echo "config.php is not readable over the web ok";; esac
 echo "DONE. Next: set the password once (setpw.php)."
