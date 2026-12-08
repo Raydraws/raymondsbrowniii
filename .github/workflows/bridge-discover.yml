@@ -1,5 +1,6 @@
 name: Bridge discover (read-only)
 on:
+  workflow_dispatch:
   push:
     branches: [ops/bridge-stream]
     paths: [ops/bridge-stream/discover.flag]
