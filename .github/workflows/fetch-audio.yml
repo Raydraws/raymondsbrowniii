@@ -2,8 +2,8 @@ name: Fetch Audio
 on:
   workflow_dispatch:
     inputs:
-      name:
-        description: "Track name fragment"
+      url:
+        description: "Public audio URL"
         type: string
         required: true
 permissions:
@@ -11,32 +11,16 @@ permissions:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     steps:
-      - name: Set up SSH
+      - name: Download
         env:
-          CI_SSH_KEY: ${{ secrets.CI_SSH_KEY }}
-          SSH_CONFIG: ${{ secrets.SSH_CONFIG }}
-          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
-        run: |
-          install -d -m 700 ~/.ssh
-          printf '%s\n' "$CI_SSH_KEY" > ~/.ssh/ci_key
-          printf '%s\n' "$SSH_CONFIG" > ~/.ssh/config
-          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          chmod 600 ~/.ssh/ci_key ~/.ssh/config ~/.ssh/known_hosts
-      - name: Find and copy (read-only)
-        env:
-          N: ${{ inputs.name }}
+          U: ${{ inputs.url }}
         run: |
           mkdir out
-          for h in rsb3 rsb3b; do
-            echo "== $h"
-            ssh $h "find \$HOME -maxdepth 7 -iname '*$N*' \( -iname '*.mp3' -o -iname '*.wav' \) 2>/dev/null | head -5" | tee found-$h.txt
-          done
-          f=$(cat found-rsb3.txt found-rsb3b.txt | head -1); h=rsb3; [ -s found-rsb3.txt ] || h=rsb3b
-          echo "using $h:$f"
-          scp -q "$h:$f" out/
+          curl -fsSL "$U" -o out/track.mp3
           ls -l out
+          ffprobe -hide_banner out/track.mp3 2>&1 | grep -E "Duration|Audio" || true
       - uses: actions/upload-artifact@v4
         with:
           name: audio
