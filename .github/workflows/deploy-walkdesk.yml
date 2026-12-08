@@ -1,0 +1,53 @@
+name: Deploy Walk Desk
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Really install (unchecked = dry run only)"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: deploy-walkdesk
+  cancel-in-progress: false
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up SSH
+        env:
+          CI_SSH_KEY: ${{ secrets.CI_SSH_KEY }}
+          SSH_CONFIG: ${{ secrets.SSH_CONFIG }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$CI_SSH_KEY" > ~/.ssh/ci_key
+          printf '%s\n' "$SSH_CONFIG" > ~/.ssh/config
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/ci_key ~/.ssh/config ~/.ssh/known_hosts
+      - name: Dry run (changes nothing)
+        run: APPLY=0 bash automation/deploy_walkdesk.sh
+  apply:
+    needs: dry-run
+    if: ${{ inputs.apply }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: live-sites
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up SSH
+        env:
+          CI_SSH_KEY: ${{ secrets.CI_SSH_KEY }}
+          SSH_CONFIG: ${{ secrets.SSH_CONFIG }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$CI_SSH_KEY" > ~/.ssh/ci_key
+          printf '%s\n' "$SSH_CONFIG" > ~/.ssh/config
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/ci_key ~/.ssh/config ~/.ssh/known_hosts
+      - name: Install (live)
+        run: APPLY=1 bash automation/deploy_walkdesk.sh
