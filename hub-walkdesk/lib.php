@@ -65,11 +65,11 @@ function joomla_user(): ?array {
   if (!$ids) return null;
   try {
     $p = $d['p']; $in = implode(',', array_fill(0, count($ids), '?'));
-    $q = $d['pdo']->prepare("SELECT s.userid, u.name, u.username, u.email, u.registerDate, u.block FROM {$p}session s JOIN {$p}users u ON u.id = s.userid WHERE s.session_id IN ($in) AND s.client_id = 0 AND s.guest = 0 AND s.userid > 0 AND s.time > ? LIMIT 1");
+    $q = $d['pdo']->prepare("SELECT s.userid, u.name, u.username, u.email, u.registerDate, u.lastvisitDate, u.params, u.block FROM {$p}session s JOIN {$p}users u ON u.id = s.userid WHERE s.session_id IN ($in) AND s.client_id = 0 AND s.guest = 0 AND s.userid > 0 AND s.time > ? LIMIT 1");
     $q->execute(array_merge($ids, [time() - $d['life'] * 60 - 60])); $r = $q->fetch(PDO::FETCH_ASSOC);
     if (!$r || (int)$r['block'] === 1) return null;
     $g = $d['pdo']->prepare("SELECT COUNT(*) FROM {$p}user_usergroup_map m JOIN {$p}usergroups g ON g.id = m.group_id WHERE m.user_id = ? AND (g.title = 'Super Users' OR g.id = 8)"); $g->execute([(int)$r['userid']]);
-    return ['id' => (int)$r['userid'], 'name' => $r['name'], 'username' => $r['username'], 'email' => $r['email'], 'registered' => $r['registerDate'], 'super' => (int)$g->fetchColumn() > 0];
+    return ['id' => (int)$r['userid'], 'name' => $r['name'], 'username' => $r['username'], 'email' => $r['email'], 'registered' => $r['registerDate'], 'lastvisit' => $r['lastvisitDate'], 'params' => (string)$r['params'], 'super' => (int)$g->fetchColumn() > 0];
   } catch (Throwable $e) { $GLOBALS['wd_authErr'] = true; return null; }
 }
 /** Gate: Super Users only (signed in on the site). A hidden Walk Desk password stays as a back door until the site login is confirmed working. */
@@ -117,14 +117,14 @@ function site_shell(): array {
 function page_top(string $title, string $active = ''): void {
   $sh = site_shell(); $GLOBALS['wd_shell'] = $sh;
   echo '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content="noindex,nofollow"><title>' . h($title) . ' · Walk Desk</title>' . ($sh['css'] ?? '') . '<style>
-.wd{--bg:#E9E4DA;--ink:#311D00;--o:#FF3C00;font-family:system-ui,sans-serif;color:var(--ink);max-width:1100px;margin:auto;padding:24px 16px 40px}' . ($sh ? '' : 'body{background:#E9E4DA;margin:0}') . '
+.wd{--bg:#E9E4DA;--ink:#311D00;--o:#FF3C00;font-family:system-ui,sans-serif;color:var(--ink);max-width:none;margin:0 auto;padding:24px clamp(16px,3vw,48px) 40px}' . ($sh ? '' : 'body{background:#E9E4DA;margin:0}') . '
 .wd h1{font-size:34px;font-weight:800;margin:8px 0;text-align:center}.wd nav{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin:4px 0 18px}.wd nav a{color:var(--ink);font-weight:600;text-decoration:none;padding:6px 0;border-bottom:3px solid transparent}.wd nav a.on{border-color:var(--o)}
-.wd .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}@media(max-width:820px){.wd .grid{grid-template-columns:1fr}}
+.wd .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}@media(max-width:700px){.wd .grid{grid-template-columns:1fr}}
 .wd .card{background:#fff;border-radius:14px 14px 14px 0;padding:14px;display:grid;gap:10px;align-content:start}.wd form{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .wd input[type=text],.wd input[type=number],.wd input[type=password],.wd select,.wd textarea{padding:8px;border:1px solid var(--ink);border-radius:6px;max-width:100%}.wd button,.wd .btn{padding:8px 12px;background:var(--ink);color:#fff;border:0;border-radius:6px;text-decoration:none;font-size:14px;cursor:pointer}.wd .o{background:var(--o)}
-.wd audio{width:100%}.wd a{color:var(--o)}.wd .chip{display:flex;gap:8px;align-items:center;font-size:13px}.wd .tag{font-size:12px;background:#E9E4DA;border-radius:99px;padding:2px 8px}.wd .dim{opacity:.6}.wd .card.playing{background:#FFEBDF;box-shadow:inset 0 0 0 2px #FF3C00}.wd .bar{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-bottom:6px}.wd .bar label{font-weight:700;margin-right:6px}.wd .bar select{width:auto}@media(max-width:600px){.wd .bar{flex-direction:column;align-items:stretch}}</style>'
+.wd audio{width:100%}.wd a{color:var(--o)}.wd .chip{display:flex;gap:8px;align-items:center;font-size:13px}.wd .tag{font-size:12px;background:#E9E4DA;border-radius:99px;padding:2px 8px}.wd .dim{opacity:.6}.wd .two{display:flex;gap:8px}.wd .two form{flex:1;flex-wrap:nowrap;min-width:0}.wd .two input{flex:1;min-width:0;width:100%}.wd .two button{padding:8px 10px}.wd .acts{display:flex;gap:6px}.wd .acts .btn{padding:6px 10px}.wd .chip{flex-wrap:wrap}.wd .card.playing{background:#FFEBDF;box-shadow:inset 0 0 0 2px #FF3C00}.wd .bar{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-bottom:6px}.wd .bar label{font-weight:700;margin-right:6px}.wd .bar select{width:auto}@media(max-width:600px){.wd .bar{flex-direction:column;align-items:stretch}}</style>'
     . '<body' . ($sh ? ' class="' . h($sh['cls']) . '"' : '') . '>' . ($sh ? '<div class="body-wrapper"><div class="body-innerwrapper">' . $sh['header'] . '<section id="sp-main-body" style="background:#E9E4DA">' : '') . '<div class="wd"><h1>Walk Desk</h1><nav>'
-    . '<a class="' . ($active === 'home' ? 'on' : '') . '" href="/walk-desk/">My page</a><a class="' . ($active === 'walks' ? 'on' : '') . '" href="/walk-desk/walks.php">Walk content</a><a class="' . ($active === 'tracks' ? 'on' : '') . '" href="/walk-desk/tracks.php">Walk tracks</a><a href="/walk-desk/?out=1">Sign out</a></nav>';
+    . '<a class="' . ($active === 'home' ? 'on' : '') . '" href="/walk-desk/">My page</a><a class="' . ($active === 'morning' ? 'on' : '') . '" href="/walk-desk/morning.php">Morning Walk</a><a href="/walk-desk/?out=1">Sign out</a></nav>';
   register_shutdown_function(function () {
     $sh = $GLOBALS['wd_shell'] ?? []; echo '<script>document.addEventListener("play",function(e){if(e.target.tagName!=="AUDIO")return;document.querySelectorAll("audio").forEach(function(a){if(a!==e.target)a.pause()});var c=e.target.closest(".card");document.querySelectorAll(".card.playing").forEach(function(x){x.classList.remove("playing")});if(c)c.classList.add("playing")},true);function off(e){if(e.target.tagName==="AUDIO"){var c=e.target.closest(".card");if(c)c.classList.remove("playing")}}document.addEventListener("pause",off,true);document.addEventListener("ended",off,true)</script></div>' . ($sh ? '</section>' . $sh['footer'] . '</div></div>' . $sh['js'] : '');
   });

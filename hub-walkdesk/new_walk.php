@@ -7,8 +7,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   header('Location: ' . ($r ? '/walk-desk/walk_edit.php?id=' . (int)$r['id'] . '&m=saved' : '/walk-desk/new_walk.php?m=fail')); exit;
 }
 $l = bridge($cfg, ['action' => 'walk_list']);
-page_top('New walk', 'walks');
-echo (($_GET['m'] ?? '') === 'fail' ? '<p><b>That did not save. Your text is still in your browser history; try again.</b></p>' : '') . '<p><a href="/walk-desk/walks.php">&larr; All walks</a></p>';
+page_top('New walk', 'morning');
+echo (($_GET['m'] ?? '') === 'fail' ? '<p><b>That did not save. Your text is still in your browser history; try again.</b></p>' : '') . '<p><a href="/walk-desk/morning.php">&larr; Morning Walk</a></p>';
 echo '<p>' . ($l ? 'This will be saved as <b>No. ' . (int)$l['next'] . '</b>, as an unpublished draft. Nothing goes live until you publish it.' : 'Could not read the walk list.') . '</p>';
 echo '<form method=post style="display:grid;gap:10px"><input type=hidden name=csrf value="' . $csrf . '"><input type=text name=title placeholder="Title (optional)" maxlength=120 style="font-size:20px"><textarea name=text id=t rows=16 placeholder="Type or paste your walk. A blank line starts a new paragraph." style="padding:10px;font:inherit"></textarea><div id=r></div><div style="display:flex;gap:8px"><button type=button onclick="polish()">Clean it up</button><button class=o>Save as draft</button></div></form>';
 echo '<script>const CSRF=' . json_encode($csrf) . ';

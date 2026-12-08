@@ -35,11 +35,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   http_response_code(400); exit('Bad request');
 }
 $d = bridge($cfg, ['action' => 'walk_get', 'id' => $id]);
-page_top('Edit walk', 'walks');
-if (!$d) { echo '<p><b>Could not load that walk.</b> <a href="/walk-desk/walks.php">Back to the list</a></p>'; exit; }
+page_top('Edit walk', 'morning');
+if (!$d) { echo '<p><b>Could not load that walk.</b> <a href="/walk-desk/morning.php">Back to the list</a></p>'; exit; }
 $w = $d['walk']; $seg = split_body($w['text']);
 $flash = ['saved' => 'Saved. The earlier version is kept (Undo last save).', 'undone' => 'Restored the earlier version.', 'noundo' => 'No earlier version to restore.', 'stale' => 'This walk changed since you opened it, so nothing was saved. Your edit page is reloaded.', 'fail' => 'That did not save. Nothing was changed.', 'publish' => 'Published.', 'unpublish' => 'Moved back to draft.'][$_GET['m'] ?? ''] ?? '';
-echo ($flash ? '<p><b>' . h($flash) . '</b></p>' : '') . '<p><a href="/walk-desk/walks.php">&larr; All walks</a> &nbsp; No. ' . (int)$w['n'] . ' · ' . ($w['state'] === 1 ? 'published' : '<span class=tag>draft</span>') . '</p>';
+echo ($flash ? '<p><b>' . h($flash) . '</b></p>' : '') . '<p><a href="/walk-desk/morning.php">&larr; Morning Walk</a> &nbsp; No. ' . (int)$w['n'] . ' · ' . ($w['state'] === 1 ? 'published' : '<span class=tag>draft</span>') . '</p>';
 echo '<form method=post style="display:grid;gap:12px"><input type=hidden name=csrf value="' . $csrf . '"><input type=hidden name=id value=' . $id . '><input type=hidden name=hash value="' . h($d['hash']) . '"><input type=hidden name=nseg value=' . count($seg) . '>';
 echo '<label><b>Title</b></label><input type=text name=title value="' . h($w['title']) . '" maxlength=200 style="font-size:20px">';
 foreach ($seg as $i => $s) {
