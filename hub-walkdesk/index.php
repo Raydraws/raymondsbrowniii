@@ -55,5 +55,5 @@ if ($u) {
 } else echo '<p style="text-align:center"><small>Signed in with the Walk Desk password. Log in to the site with your own account to see and edit your profile.</small></p>';
 echo '<div class="grid">'
   . $card('/walk-desk/morning.php', 'Morning Walk', 'Every From the Walk entry in one place: play the beat, see which walk it scored, edit the words paragraph by paragraph, tidy with one click, start a new walk by typing it, and queue music for the next ones. ' . count($w) . ' published walks, ' . ($d2 ? count($d2['tracks']) : 0) . ' tracks.', true, $icon)
-  . $card('', 'Photos and videos', 'Add, view and remove each walk\'s media (deletes go to a 30-day trash).', false) . '</div>';
+  . $card('/walk-desk/media.php', 'Photos and videos', 'Add, view and remove each walk\'s media, pick the main photo and edit captions (removals go to a 30-day trash).', true, '<svg width=34 height=34 viewBox="0 0 24 24" fill=none stroke="#FF3C00" stroke-width=2 stroke-linecap=round stroke-linejoin=round aria-hidden=true><rect x=3 y=4 width=18 height=16 rx=2 /><circle cx=9 cy=10 r=1.8 fill="#FF3C00" /><path d="M21 16l-5-5-8 9" /></svg>') . '</div>';
 echo '<p style="text-align:center;margin-top:28px"><a class="btn" href="/walk-desk/?out=1">Log out</a></p>';
