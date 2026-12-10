@@ -14,6 +14,17 @@ $note = trim((string) ($m['note'] ?? ''));
 $help = trim((string) ($m['help_email'] ?? '')) ?: 'info@raydraws.com';
 if (!filter_var($help, FILTER_VALIDATE_EMAIL)) { $help = 'info@raydraws.com'; }
 $kA = am_sig('answer-page'); $kS = am_sig('settings'); $kL = am_sig('lineup');
+if (!function_exists('kitty_stats')) {
+    function kitty_stats(PDO $db): array { // same counts as the answer page
+        $banked = (int) $db->query("SELECT COUNT(*) FROM statements WHERE source='answer' AND status='approved'")->fetchColumn();
+        $days = $db->query("SELECT DISTINCT date(created_at) d FROM statements WHERE source='answer' ORDER BY d DESC LIMIT 60")->fetchAll(PDO::FETCH_COLUMN);
+        $streak = 0; $cursor = am_today();
+        if ($days && $days[0] !== $cursor) { $cursor = date('Y-m-d', strtotime('-1 day')); }
+        foreach ($days as $d) { if ($d === $cursor) { $streak++; $cursor = date('Y-m-d', strtotime($cursor . ' -1 day')); } else { break; } }
+        $total = (int) $db->query("SELECT COUNT(*) FROM statements WHERE source='answer' AND status='posted' AND ig_media_id <> 'preview'")->fetchColumn();
+        return ['banked' => $banked, 'streak' => $streak, 'posted' => $total];
+    }
+}
 $st = ['posted' => 0, 'banked' => 0, 'streak' => 0];
 try { $st = kitty_stats(am_db()); } catch (Throwable $e) { }
 $next = '';
@@ -27,6 +38,12 @@ try {
         }
     }
 } catch (Throwable $e) { }
+if (isset($_GET['embed'])) { // super-user helper: ready-to-paste Joomla embed (put it in a Registered-only article)
+    $src = 'https://bridge.raymondsbrowniii.com/' . trim(dirname($_SERVER['SCRIPT_NAME']), '/') . '/member.php?k=' . $k;
+    $code = '<div id="mh-box"><iframe src="' . $src . '" title="Member home" style="width:100%;height:1100px;border:0"></iframe></div>';
+    am_shell('Embed code', '<h1>Embed code</h1><p>Paste this into a Joomla article (Source / Code view) whose Access is set to Registered.</p><textarea readonly rows="6" style="width:100%;box-sizing:border-box" onclick="this.select()">' . am_h($code) . '</textarea>');
+    exit;
+}
 $tools = [
     ['Answer a question', 'Bank a few answers. They post on days you are busy.', 'answer.php?k=' . $kA, 'Open'],
     ['Add a resource shout-out', 'Feature a group you love on your homepage.', 'answer.php?k=' . $kA . '&only=res', 'Open'],
