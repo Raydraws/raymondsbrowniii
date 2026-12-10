@@ -49,7 +49,7 @@ function am_shell_extra(): string {
         . 'r.onmouseenter=function(){clearInterval(t);};r.onmouseleave=start;go(0);start();})();</script>';
     $css = '<style>html,body{background:' . $bg . '}'
         . ($cl !== '' ? '.stripe{position:relative;z-index:1}.stripe::after{content:"";position:absolute;top:100%;left:0;right:0;height:8.3vw;min-height:48px;max-height:160px;background:url(' . $cl . ') no-repeat center top/100% 100%;pointer-events:none}' : '')
-        . 'main{position:relative;z-index:1}.side{display:none}'
+        . '.emb .top{display:none}.emb .stripe{height:0}main{position:relative;z-index:1}.side{display:none}'
         . '@media(min-width:860px){main{max-width:1180px;display:grid;grid-template-columns:minmax(0,1fr) 400px;column-gap:40px;align-items:start;padding:0 40px}'
         . 'main>.card{grid-column:1}.side{display:block;grid-column:2;grid-row:1;padding-top:0}'
         . '.sidecard{background:#fff;border-radius:28px;padding:26px 24px;box-shadow:0 6px 0 rgba(10,107,52,.18);margin:0 0 22px}'
@@ -60,5 +60,7 @@ function am_shell_extra(): string {
         . '@keyframes rcin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}'
         . '.dots{display:flex;gap:8px;justify-content:center;margin-top:12px}.dots button{width:10px;height:10px;min-height:0;padding:0;margin:0;border-radius:50%;border:0;background:#b9d9bf;cursor:pointer}.dots button.cur{background:#0a6b34}'
         . '@media(prefers-reduced-motion:reduce){.rc{animation:none}}}</style>';
-    return $css . $h;
+    // inside the client's own website (an iframe) the site header is already there, so hide this page's own header bar
+    $emb = '<script>try{if(self!==top){document.documentElement.className+=" emb";}}catch(e){document.documentElement.className+=" emb";}</script>';
+    return $css . $emb . $h;
 }
