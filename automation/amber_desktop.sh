@@ -6,7 +6,7 @@ set -u
 MODE=${MODE:-inspect}; BR=${BR:-rsb3b}
 cd "$(dirname "$0")/.." || exit 1
 fail() { echo "FAILED: $1"; exit 1; }
-D='~/bridge.raymondsbrowniii.com/amber'; TARGET=${TARGET:-_page.php}; case "$TARGET" in *[!A-Za-z0-9._-]*) echo bad target; exit 1;; esac; F="$D/$TARGET"
+D='~/bridge.raymondsbrowniii.com/amber'; TARGET=${TARGET:-_page.php}; case "$TARGET" in *[!A-Za-z0-9._/-]*|*..*|*config*|*secret*|*token*) echo bad target; exit 1;; esac; F="$D/$TARGET"; case "$TARGET" in engine/*) F="~/amber-engine/${TARGET#engine/}";; esac
 ssh -o BatchMode=yes -o ConnectTimeout=15 $BR "test -f $F" || fail "$TARGET not found at bridge path"
 echo "found: $F ($(ssh $BR "wc -c < $F") bytes)"
 if [ "$MODE" = show ]; then
