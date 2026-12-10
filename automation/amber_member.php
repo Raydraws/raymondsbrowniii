@@ -135,7 +135,7 @@ function mh_ico(string $n): string { // small line icons (24px), drawn in the cu
 $secIco = ['updates' => 'bell', 'deals' => 'tag', 'events' => 'cal'];
 $head = '<svg class="hd" viewBox="-4 0 108 131" width="34" height="41" fill="none" stroke="currentColor" stroke-linejoin="round" aria-hidden="true"><defs><clipPath id="mhHeadClip"><path d="M50 6 C73 6 90 23 90 48 C91 62 91 77 86 91 C80 107 57 121 50 125 C43 121 20 107 14 91 C9 77 9 62 10 48 C10 23 27 6 50 6 Z"/></clipPath></defs><g clip-path="url(#mhHeadClip)" fill="currentColor" stroke="none"><path d="M0 76 C17 77 29 103 50 103 C71 103 83 77 100 76 L100 131 L0 131 Z"/><path d="M27 98 C29 88 38 82.5 50 82.5 C62 82.5 71 88 73 98 C67 92.5 58 90 50 90 C42 90 33 92.5 27 98 Z"/></g><path stroke-width="7" d="M50 6 C73 6 90 23 90 48 C91 62 91 77 86 91 C80 107 57 121 50 125 C43 121 20 107 14 91 C9 77 9 62 10 48 C10 23 27 6 50 6 Z"/><path stroke-width="3.9" stroke-linecap="round" d="M10 53 C4 49 0.5 57 2 64 C3.2 69.5 7 71.5 10.2 69"/></svg>';
 $chev = '<svg class="chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-$bar = '<details class="dbar" id="dbar" open><summary class="dsum" aria-label="Design by Ray Brown toolbar"><span class="dbrand">' . $head . '<span class="dstack"><span>DB</span><span class="o">RB</span></span><span class="dtag">From<b>Design by Ray Brown</b></span></span>'
+$bar = '<details class="dbar" id="dbar" open><summary class="dsum" aria-label="Design by Ray Brown toolbar"><a class="dbrand" href="https://designbyraybrown.com" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">' . $head . '<span class="dstack"><span>DB</span><span class="o">RB</span></span><span class="dtag">Powered by<b>Design by Ray Brown</b></span></a>'
     . '<span class="dtoggle"><span class="tc">Open the DBRB Toolbar</span><span class="to">Minimize</span>' . $chev . '</span></summary><div class="dbody"><div class="dcols">';
 foreach ($secs as $sk => $label) {
     if (in_array($sk, $hide, true)) { continue; }
@@ -175,7 +175,7 @@ label.ob{cursor:pointer}.mrm{display:none;position:fixed;inset:0;z-index:99999;a
 foreach ($tools as $t) { $h .= '<div class="t"><h2>' . mh_ico($tIco[$t[0]] ?? 'spark') . am_h($t[0]) . '</h2><p>' . am_h($t[1]) . '</p><a class="mb" href="' . am_h($t[2]) . '">' . am_h($t[3]) . '</a></div>'; }
 $h .= '<div class="t soon"><h2>' . mh_ico('spark') . 'Animate a post</h2><p>Bring a post to life with one tap. Coming soon.</p></div></div>'
    . mh_account($plan, $note, $ac);
-$h .= '<p class="pw">Powered by <a href="https://designbyraybrown.com" target="_blank" rel="noopener">Design by Ray Brown</a></p></div>';
+$h .= '</div>';
 if (isset($_GET['frag'])) { // loaded inside the client's own site
     $o = (string) ($m['site'] ?? '');
     if ($o !== '' && preg_match('#^https://[a-z0-9.-]+$#i', $o)) {
