@@ -2,7 +2,7 @@
  *  Rotating cards come from side_cards.json next to this file (a list of {kind,title,text,button,url}); if it is missing the defaults below are used.
  *  kind: "promo" (partner or Design by Ray Brown ad) or "tip". Same panel for every client. */
 function am_side(): string {
-    $k = (isset($_GET['k']) && preg_match('/^[a-f0-9]{32}$/', (string) $_GET['k'])) ? $_GET['k'] : '';
+    $k = (isset($_REQUEST['k']) && preg_match('/^[a-f0-9]{32}$/', (string) $_REQUEST['k'])) ? $_REQUEST['k'] : '';
     if ($k === '') { return ''; }
     $q = '?k=' . $k; // the question page key; the other pages have their own keys
     $kS = function_exists('am_sig') ? am_sig('settings') : '';
