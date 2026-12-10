@@ -4,13 +4,15 @@
 function am_side(): string {
     $k = (isset($_GET['k']) && preg_match('/^[a-f0-9]{32}$/', (string) $_GET['k'])) ? $_GET['k'] : '';
     if ($k === '') { return ''; }
-    $q = '?k=' . $k;
+    $q = '?k=' . $k; // the question page key; the other pages have their own keys
+    $kS = function_exists('am_sig') ? am_sig('settings') : '';
+    $kL = function_exists('am_sig') ? am_sig('lineup') : '';
     $cards = [
         ['kind' => 'promo', 'title' => 'From Design by Ray Brown', 'text' => 'Websites, graphics and daily-post tools, built for people who would rather be doing what they love.', 'button' => 'See what else we can do', 'url' => 'https://designbyraybrown.com'],
         ['kind' => 'tip', 'title' => 'Tip', 'text' => 'Busy week? Answer a few extra questions now. They wait in the kitty and post on days you are busy.', 'button' => '', 'url' => ''],
         ['kind' => 'tip', 'title' => 'Tip', 'text' => 'Add a resource shout-out to feature a group you love on your homepage.', 'button' => '', 'url' => ''],
     ];
-    $f = __DIR__ . '/side_cards.json';
+    $f = (function_exists('am_cfg') ? rtrim((string) am_cfg('public_dir'), '/') : __DIR__) . '/side_cards.json';
     if (is_file($f)) {
         $j = json_decode((string) file_get_contents($f), true);
         if (is_array($j) && $j) { $cards = $j; }
@@ -18,8 +20,8 @@ function am_side(): string {
     $h = '<aside class="side"><div class="sidecard"><h2>Jump to</h2>'
         . '<a class="sbtn" href="answer.php' . $q . '">Answer a question</a>'
         . '<a class="sbtn" href="answer.php' . $q . '&amp;only=res">Add a resource shout-out</a>'
-        . '<a class="sbtn" href="lineup.php' . $q . '">See and reorder my line-up</a>'
-        . '<a class="sbtn" href="settings.php' . $q . '">My settings</a></div>'
+        . ($kL !== '' ? '<a class="sbtn" href="lineup.php?k=' . $kL . '">See and reorder my line-up</a>' : '')
+        . ($kS !== '' ? '<a class="sbtn" href="settings.php?k=' . $kS . '">My settings</a>' : '') . '</div>'
         . '<div class="sidecard rot" id="rot">';
     $n = 0;
     foreach (array_slice($cards, 0, 8) as $c) {

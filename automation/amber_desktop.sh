@@ -37,6 +37,13 @@ BEFORE=$(curl -s -o /dev/null -w '%{http_code}' "https://bridge.raymondsbrowniii
 scp -q automation/amber_desktop.css automation/amber_side.php automation/amber_patch.py $BR:/tmp/ || fail "upload"
 ssh $BR "python3 /tmp/amber_patch.py $F /tmp/amber_desktop.css /tmp/amber_side.php; rc=\$?; rm -f /tmp/amber_desktop.css /tmp/amber_side.php /tmp/amber_patch.py; exit \$rc" || { ssh $BR "cp $F.bak-desktop-$TS $F"; fail "patch failed, backup restored"; }
 if ! ssh $BR "php -l $F"; then ssh $BR "cp $F.bak-desktop-$TS $F"; fail "php check failed, backup restored"; fi
+# side panel card editor (new page + a link in the Studio admin)
+SA='~/amber-engine/web/studio_admin.php'; CE='~/amber-engine/web/cards.php'
+ssh $BR "cp $SA $SA.bak-cards-$TS && { test -f $CE && cp $CE $CE.bak-cards-$TS || true; }" || fail "cards backup"
+scp -q automation/amber_cards.php $BR:/tmp/amber_cards.php && scp -q automation/amber_studio_link.py $BR:/tmp/amber_studio_link.py || fail "cards upload"
+ssh $BR "cp /tmp/amber_cards.php $CE && printf '%s\\n' '<?php require __DIR__ . \"/_engine.php\"; require \$engine . \"/web/cards.php\";' > ~/bridge.raymondsbrowniii.com/amber/cards.php && python3 /tmp/amber_studio_link.py $SA; rc=\$?; rm -f /tmp/amber_cards.php /tmp/amber_studio_link.py; exit \$rc" || { ssh $BR "cp $SA.bak-cards-$TS $SA; cp $F.bak-desktop-$TS $F"; fail "cards install failed, backups restored"; }
+if ! ssh $BR "php -l $CE && php -l $SA && php -l ~/bridge.raymondsbrowniii.com/amber/cards.php"; then ssh $BR "cp $SA.bak-cards-$TS $SA; cp $F.bak-desktop-$TS $F"; fail "php check failed, backups restored"; fi
+echo "cards editor installed"
 AFTER=$(curl -s -o /dev/null -w '%{http_code}' "https://bridge.raymondsbrowniii.com/amber/answer.php")
 echo "page status before/after: $BEFORE / $AFTER"
 if [ "$BEFORE" != "$AFTER" ]; then ssh $BR "cp $F.bak-desktop-$TS $F"; fail "status changed, backup restored"; fi
