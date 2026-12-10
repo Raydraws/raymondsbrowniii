@@ -1,4 +1,7 @@
 html,body{background:#89e195}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:90px;background:url(https://ambertheauthor.com/files/2026/03/03/clouds_gray_rolling_right_bottom.gif) repeat-x left bottom/auto 100%;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1}
+@media (min-width:860px){body::after{height:110px}}
 .side{display:none}
 @media (min-width:860px){
 .wrap{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 400px;column-gap:40px;align-items:start;padding:28px 56px 64px}

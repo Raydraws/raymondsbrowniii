@@ -1,6 +1,7 @@
 <?php
 /** Side panel card editor: the rotating promo/tip cards shown beside the owner's page on desktop. Super-user page (linked from the Studio admin). */
 require_once __DIR__ . '/_shell.php';
+$GLOBALS['am_no_side'] = true; // admin editor: full width, no side panel
 $k = (string) ($_REQUEST['k'] ?? '');
 if (!hash_equals(am_sig('cards'), $k)) { http_response_code(403); am_shell('Not available', '<h1>This page is not available</h1>'); exit; }
 $file = rtrim((string) am_cfg('public_dir'), '/') . '/side_cards.json';

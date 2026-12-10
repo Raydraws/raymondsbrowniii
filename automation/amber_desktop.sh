@@ -44,6 +44,13 @@ scp -q automation/amber_cards.php $BR:/tmp/amber_cards.php && scp -q automation/
 ssh $BR "cp /tmp/amber_cards.php $CE && printf '%s\\n' '<?php require __DIR__ . \"/_engine.php\"; require \$engine . \"/web/cards.php\";' > ~/bridge.raymondsbrowniii.com/amber/cards.php && python3 /tmp/amber_studio_link.py $SA; rc=\$?; rm -f /tmp/amber_cards.php /tmp/amber_studio_link.py; exit \$rc" || { ssh $BR "cp $SA.bak-cards-$TS $SA; cp $F.bak-desktop-$TS $F"; fail "cards install failed, backups restored"; }
 if ! ssh $BR "php -l $CE && php -l $SA && php -l ~/bridge.raymondsbrowniii.com/amber/cards.php"; then ssh $BR "cp $SA.bak-cards-$TS $SA; cp $F.bak-desktop-$TS $F"; fail "php check failed, backups restored"; fi
 echo "cards editor installed"
+# shell pages (line-up, settings...): side panel, brand background and clouds (only clients with side_theme.json)
+SH='~/amber-engine/web/_shell.php'; SD='~/amber-engine/web/_side.php'; TH="$D/side_theme.json"
+ssh $BR "cp $SH $SH.bak-side-$TS" || fail "shell backup"
+scp -q automation/amber_shellside.php automation/amber_shell_patch.py automation/side_theme.json $BR:/tmp/ || fail "shell upload"
+ssh $BR "cp /tmp/amber_shellside.php $SD && python3 /tmp/amber_shell_patch.py $SH; rc=\$?; { test -f $TH || cp /tmp/side_theme.json $TH; }; rm -f /tmp/amber_shellside.php /tmp/amber_shell_patch.py /tmp/side_theme.json; exit \$rc" || { ssh $BR "cp $SH.bak-side-$TS $SH; rm -f $SD"; fail "shell patch failed, backup restored"; }
+if ! ssh $BR "php -l $SH && php -l $SD && php -l $CE"; then ssh $BR "cp $SH.bak-side-$TS $SH; rm -f $SD"; fail "shell php check failed, backup restored"; fi
+echo "shell side panel installed"
 AFTER=$(curl -s -o /dev/null -w '%{http_code}' "https://bridge.raymondsbrowniii.com/amber/answer.php")
 echo "page status before/after: $BEFORE / $AFTER"
 if [ "$BEFORE" != "$AFTER" ]; then ssh $BR "cp $F.bak-desktop-$TS $F"; fail "status changed, backup restored"; fi
