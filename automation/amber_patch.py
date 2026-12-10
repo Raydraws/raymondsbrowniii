@@ -9,9 +9,13 @@ s = re.sub(r'\n/\* desktop-v1 \*/.*?/\* end desktop-v1 \*/\n', '', s, flags=re.S
 i = s.rfind('</style>')
 assert i > 0, 'no </style>'
 s = s[:i] + '\n/* desktop-v1 */\n' + css + '\n/* end desktop-v1 */\n' + s[i:]
-if 'function am_side' not in s:
-    j = s.index('function am_page(')
-    s = s[:j] + side + s[j:]
+b = s.index('function am_page(')
+a = s.find('/** Side panel')
+if a < 0 or a > b:
+    a = s.find('function am_side')
+if a < 0 or a > b:
+    a = b
+s = s[:a] + side + s[b:]
 tail = s.split('function am_page(')[1]
 if 'am_side()' not in tail:
     old = "$below . '</main>"

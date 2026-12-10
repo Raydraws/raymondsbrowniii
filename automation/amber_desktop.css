@@ -1,3 +1,4 @@
+html,body{background:#89e195}
 .side{display:none}
 @media (min-width:860px){
 .wrap{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 400px;column-gap:40px;align-items:start;padding:28px 56px 64px}
@@ -19,5 +20,13 @@ img.post{max-width:480px}
 .sbtn{display:block;text-align:center;text-decoration:none;font-weight:700;font-size:17px;border-radius:28px;padding:14px 18px;margin:0 0 10px;background:#0a6b34;color:#fff}
 .sbtn.alt{background:#fff;color:#0a6b34;border:2px solid #0a6b34}
 .sbtn:hover{filter:brightness(1.1)}
-.promo{background:#f4fff4}
+.rot{min-height:210px;position:relative;background:#f4fff4}
+.rc{display:none;animation:rcin .6s ease}
+.rc.on{display:block}
+.rc:last-of-type{margin:0}
+@keyframes rcin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.dots{display:flex;gap:8px;justify-content:center;margin-top:12px}
+.dots button{width:10px;height:10px;min-height:0;padding:0;border-radius:50%;border:0;background:#b9d9bf;cursor:pointer}
+.dots button.cur{background:#0a6b34}
+@media (prefers-reduced-motion:reduce){.rc{animation:none}}
 }

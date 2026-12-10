@@ -1,17 +1,45 @@
-/** Side panel (desktop only, hidden on phones by CSS): quick buttons + a Design by Ray Brown card. Edit the text here for all clients. */
+/** Side panel (desktop only; CSS hides it on phones). Fixed "Jump to" buttons, then a rotating card area.
+ *  Rotating cards come from side_cards.json next to this file (a list of {kind,title,text,button,url}); if it is missing the defaults below are used.
+ *  kind: "promo" (partner or Design by Ray Brown ad) or "tip". Same panel for every client. */
 function am_side(): string {
     $k = (isset($_GET['k']) && preg_match('/^[a-f0-9]{32}$/', (string) $_GET['k'])) ? $_GET['k'] : '';
     if ($k === '') { return ''; }
     $q = '?k=' . $k;
-    return '<aside class="side">'
-        . '<div class="sidecard"><h2>Jump to</h2>'
+    $cards = [
+        ['kind' => 'promo', 'title' => 'From Design by Ray Brown', 'text' => 'Websites, graphics and daily-post tools, built for people who would rather be doing what they love.', 'button' => 'See what else we can do', 'url' => 'https://designbyraybrown.com'],
+        ['kind' => 'tip', 'title' => 'Tip', 'text' => 'Busy week? Answer a few extra questions now. They wait in the kitty and post on days you are busy.', 'button' => '', 'url' => ''],
+        ['kind' => 'tip', 'title' => 'Tip', 'text' => 'Add a resource shout-out to feature a group you love on your homepage.', 'button' => '', 'url' => ''],
+    ];
+    $f = __DIR__ . '/side_cards.json';
+    if (is_file($f)) {
+        $j = json_decode((string) file_get_contents($f), true);
+        if (is_array($j) && $j) { $cards = $j; }
+    }
+    $h = '<aside class="side"><div class="sidecard"><h2>Jump to</h2>'
         . '<a class="sbtn" href="answer.php' . $q . '">Answer a question</a>'
         . '<a class="sbtn" href="answer.php' . $q . '&amp;only=res">Add a resource shout-out</a>'
         . '<a class="sbtn" href="lineup.php' . $q . '">See and reorder my line-up</a>'
         . '<a class="sbtn" href="settings.php' . $q . '">My settings</a></div>'
-        . '<div class="sidecard promo"><h2>From Design by Ray Brown</h2>'
-        . '<p>Websites, graphics and daily-post tools, built for people who would rather be doing what they love.</p>'
-        . '<a class="sbtn alt" href="https://designbyraybrown.com" target="_blank" rel="noopener">See what else we can do</a></div>'
-        . '</aside>';
+        . '<div class="sidecard rot" id="rot">';
+    $n = 0;
+    foreach (array_slice($cards, 0, 8) as $c) {
+        if (!is_array($c)) { continue; }
+        $url = (string) ($c['url'] ?? '');
+        if ($url !== '' && !preg_match('#^https?://#i', $url)) { $url = ''; }
+        $btn = (string) ($c['button'] ?? '');
+        $h .= '<div class="rc' . ($n === 0 ? ' on' : '') . ((($c['kind'] ?? '') === 'promo') ? ' promo' : '') . '">'
+            . '<h2>' . am_h((string) ($c['title'] ?? '')) . '</h2><p>' . am_h((string) ($c['text'] ?? '')) . '</p>'
+            . (($url !== '' && $btn !== '') ? '<a class="sbtn alt" href="' . am_h($url) . '" target="_blank" rel="noopener sponsored">' . am_h($btn) . '</a>' : '')
+            . '</div>';
+        $n++;
+    }
+    $h .= '<div class="dots" id="rdots"></div></div></aside>'
+        . '<script>(function(){var r=document.getElementById("rot");if(!r)return;var c=r.querySelectorAll(".rc"),d=document.getElementById("rdots"),i=0,t;'
+        . 'if(c.length<2){return;}'
+        . 'for(var j=0;j<c.length;j++){(function(j){var b=document.createElement("button");b.type="button";b.setAttribute("aria-label","Card "+(j+1));b.onclick=function(){go(j);};d.appendChild(b);})(j);}'
+        . 'function go(n){c[i].classList.remove("on");i=n;c[i].classList.add("on");var b=d.children;for(var j=0;j<b.length;j++){b[j].className=j===i?"cur":"";}}'
+        . 'function start(){if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;t=setInterval(function(){go((i+1)%c.length);},9000);}'
+        . 'r.onmouseenter=function(){clearInterval(t);};r.onmouseleave=start;go(0);start();})();</script>';
+    return $h;
 }
 
