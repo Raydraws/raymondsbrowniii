@@ -88,7 +88,8 @@ if ($raw === null || $raw === false) {
     $ctx = stream_context_create(['http' => ['timeout' => 3, 'header' => "User-Agent: member-home\r\n"]]);
     $got = @file_get_contents('https://designbyraybrown.com/member-feed.json', false, $ctx);
     if ($got !== false && is_array(json_decode($got, true))) { $raw = $got; @file_put_contents($cf, $got); }
-    elseif (is_file($cf)) { $raw = @file_get_contents($cf); } // stale copy is better than none
+    elseif (is_file($cf)) { $raw = @file_get_contents($cf); @touch($cf, time() - 21600 + 900); } // stale copy is better than none; retry in 15 minutes
+    else { @file_put_contents($cf, '{}'); @touch($cf, time() - 21600 + 900); } // nothing published yet: do not wait on it for every visit
 }
 $j = is_string($raw) ? json_decode($raw, true) : null;
 if (is_array($j)) {
