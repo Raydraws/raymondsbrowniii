@@ -62,6 +62,7 @@ MM='~/amber-engine/web/message.php'
 scp -q automation/amber_message.php $BR:/tmp/amber_message.php || fail "message upload"
 ssh $BR "cp /tmp/amber_message.php $MM && rm -f /tmp/amber_message.php && printf '%s\\n' '<?php require __DIR__ . \"/_engine.php\"; require \$engine . \"/web/message.php\";' > $D/message.php" || fail "message install"
 if ! ssh $BR "php -l $MM && php -l $D/message.php"; then ssh $BR "rm -f $MM $D/message.php"; fail "message php check failed, removed"; fi
+scp -q automation/member_boot.js $BR:$D/member-boot.js || fail "boot js upload"
 echo "member home installed"
 AFTER=$(curl -s -o /dev/null -w '%{http_code}' "https://bridge.raymondsbrowniii.com/amber/answer.php")
 echo "page status before/after: $BEFORE / $AFTER"
