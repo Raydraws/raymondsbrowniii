@@ -3,7 +3,8 @@
  *  kind: "promo" (partner or Design by Ray Brown ad) or "tip". Same panel for every client. */
 function am_side(): string {
     $k = (isset($_REQUEST['k']) && preg_match('/^[a-f0-9]{32}$/', (string) $_REQUEST['k'])) ? $_REQUEST['k'] : '';
-    if ($k === '') { return ''; }
+    // only for a real, valid page key (a wrong key gets the plain not-available page, with no links)
+    if ($k === '' || !function_exists('am_sig') || !hash_equals(am_sig('answer-page'), $k) || http_response_code() >= 400) { return ''; }
     $q = '?k=' . $k; // the question page key; the other pages have their own keys
     $kS = function_exists('am_sig') ? am_sig('settings') : '';
     $kL = function_exists('am_sig') ? am_sig('lineup') : '';
