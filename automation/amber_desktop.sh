@@ -30,22 +30,12 @@ if [ "$MODE" = restore ]; then
 fi
 [ "$MODE" = apply ] || fail "MODE must be inspect, apply or restore"
 [ -s automation/amber_desktop.css ] || fail "automation/amber_desktop.css missing"
-ssh $BR "grep -q 'desktop-v1' $F" && fail "desktop-v1 block already present (run restore first to redo)"
 ssh $BR "cp $F $F.bak-desktop-$TS" || fail "backup"
 echo "backup: $TARGET.bak-desktop-$TS"
 BEFORE=$(curl -s -o /dev/null -w '%{http_code}' "https://bridge.raymondsbrowniii.com/amber/answer.php")
 # inject CSS by uploading it and splicing (avoids quoting problems)
-scp -q automation/amber_desktop.css $BR:/tmp/amber_desktop.css || fail "css upload"
-ssh $BR "python3 - <<'PY'
-import os
-p=os.path.expanduser('~/bridge.raymondsbrowniii.com/amber/$TARGET')
-s=open(p,encoding='utf-8').read()
-c=open('/tmp/amber_desktop.css',encoding='utf-8').read()
-i=s.rfind('</style>')
-assert i>0,'no </style>'
-open(p,'w',encoding='utf-8').write(s[:i]+'\\n/* desktop-v1 */\\n'+c+'\\n/* end desktop-v1 */\\n'+s[i:])
-PY
-rm -f /tmp/amber_desktop.css"
+scp -q automation/amber_desktop.css automation/amber_side.php automation/amber_patch.py $BR:/tmp/ || fail "upload"
+ssh $BR "python3 /tmp/amber_patch.py $F /tmp/amber_desktop.css /tmp/amber_side.php; rc=\$?; rm -f /tmp/amber_desktop.css /tmp/amber_side.php /tmp/amber_patch.py; exit \$rc" || { ssh $BR "cp $F.bak-desktop-$TS $F"; fail "patch failed, backup restored"; }
 if ! ssh $BR "php -l $F"; then ssh $BR "cp $F.bak-desktop-$TS $F"; fail "php check failed, backup restored"; fi
 AFTER=$(curl -s -o /dev/null -w '%{http_code}' "https://bridge.raymondsbrowniii.com/amber/answer.php")
 echo "page status before/after: $BEFORE / $AFTER"
