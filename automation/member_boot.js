@@ -25,7 +25,7 @@
     f.action = "/index.php?option=com_users&task=user.logout";
     f.style.cssText = "float:right;margin:0 0 8px 12px";
     f.innerHTML = '<input type="hidden" name="' + t + '" value="1"><input type="hidden" name="return" value="' + btoa("/") + '"><button type="submit" style="border:2px solid #1d1d1b;background:#fff;color:#1d1d1b;font:700 14px system-ui,sans-serif;border-radius:999px;padding:8px 16px;cursor:pointer">Log out</button>';
-    var mh = b.firstElementChild;
+    var mh = b.querySelector(".mh");
     if (mh) { mh.insertBefore(f, mh.firstChild); }
   }
   function hi() {
