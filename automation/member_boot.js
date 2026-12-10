@@ -79,7 +79,10 @@
         if (a === "next") { go(1); } else if (a === "back") { go(-1); } else if (a === "skip") { end(); }
       };
       var el = s.sel ? q(s.sel) : null;
-      if (el) { el.scrollIntoView({ block: "center" }); }
+      if (el) {
+        if (window.innerWidth < 700) { el.scrollIntoView({ block: "start", behavior: "instant" }); window.scrollBy(0, -70); }
+        else { el.scrollIntoView({ block: "center", behavior: "instant" }); }
+      }
       place();
       var nb = cd.querySelector('[data-a="next"]');
       if (nb) { nb.focus(); }
