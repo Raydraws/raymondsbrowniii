@@ -9,11 +9,11 @@ body::before{content:"";position:absolute;top:0;left:0;right:0;height:8.3vw;min-
 .wrap{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 400px;column-gap:40px;align-items:start;padding:28px 56px 64px}
 .hero,.card,.pills,.last{grid-column:1}
 .wrap{grid-template-rows:auto 1fr auto auto auto}
-.hero{grid-row:1}.card{grid-row:2;align-self:stretch;position:relative;padding-right:300px}.pills{display:none}.last{grid-row:4}
+.hero{grid-row:1}.card{grid-row:2;align-self:stretch;position:relative}.pills{display:none}.last{grid-row:4}
 .side{display:block;grid-column:2;grid-row:1 / span 3;padding-top:40px}
 .hero img.amber{height:190px}
 .says{font-size:20px;padding:14px 20px}
-.card{padding:36px 40px;border-radius:32px}
+.card{padding:36px 300px 36px 40px;border-radius:32px}
 .q{font-size:30px}
 textarea{min-height:200px;font-size:19px}
 .row button{min-width:170px}
@@ -46,4 +46,15 @@ img.post{max-width:480px}
 .prog b{display:block;font-size:44px;line-height:1.05;color:#fff}
 .prog span{font-size:14px;color:#fff}
 @media (prefers-reduced-motion:reduce){.rc{transition:none}}
+}
+@media (min-width:860px) and (max-width:1180px){
+.wrap{grid-template-columns:minmax(0,1fr) 300px;column-gap:24px;padding:24px 28px 56px}
+.card{padding:30px 230px 30px 28px}
+.prog{width:200px;padding:18px}
+.prog b{font-size:36px}
+.q{font-size:26px}
+.sbtn{font-size:16px;padding:12px 14px}
+.sidecard{padding:22px 20px}
+.bottombar{gap:16px}
+.bcard{padding:22px 18px}
 }
