@@ -9,6 +9,9 @@ $pub = rtrim((string) am_cfg('public_dir'), '/');
 $mf = $pub . '/member.json';
 $m = is_file($mf) ? (json_decode((string) file_get_contents($mf), true) ?: []) : [];
 $name = trim((string) ($m['name'] ?? '')) ?: 'there';
+$who = trim((string) preg_replace('/[^\p{L}\p{M}\' -]/u', '', (string) ($_GET['n'] ?? ''))); // first name of whoever is logged in on the client site
+$who = mb_substr(preg_split('/\s+/', $who)[0] ?? '', 0, 30);
+if ($who !== '') { $name = $who; }
 $plan = trim((string) ($m['plan'] ?? '')) ?: 'Daily Post Studio: all tools included';
 $note = trim((string) ($m['note'] ?? ''));
 $help = trim((string) ($m['help_email'] ?? '')) ?: 'info@raydraws.com';
@@ -40,7 +43,7 @@ try {
 } catch (Throwable $e) { }
 if (isset($_GET['embed'])) { // super-user helper: ready-to-paste Joomla snippet (put it in a Registered-only article)
     $src = 'https://bridge.raymondsbrowniii.com/' . trim(dirname($_SERVER['SCRIPT_NAME']), '/') . '/member.php?k=' . $k . '&frag=1';
-    $code = '<div id="mh-box"><p>Loading your member home...</p></div><script>fetch("' . $src . '").then(function(r){return r.text();}).then(function(h){document.getElementById("mh-box").innerHTML=h;}).catch(function(){document.getElementById("mh-box").innerHTML="<p>Could not load. Please refresh the page.</p>";});</script>';
+    $code = '<div id="mh-box"><p>Loading your member home...</p></div><script>(function(){var b=document.getElementById("mh-box"),u="' . $src . '";function go(n){fetch(u+(n?"&n="+encodeURIComponent(n):"")).then(function(r){return r.text();}).then(function(h){b.innerHTML=h;}).catch(function(){b.innerHTML="<p>Could not load. Please refresh the page.</p>";});}fetch("/index.php?option=com_users&view=profile",{credentials:"same-origin"}).then(function(r){return r.text();}).then(function(t){var d=new DOMParser().parseFromString(t,"text/html"),m=(d.body.textContent||"").match(/Name:\\s*(.+?)\\s*Username:/);go(m?m[1].trim().split(" ")[0]:"");}).catch(function(){go("");});})();</script>';
     am_shell('Embed code', '<h1>Embed code</h1><p>Paste this into a Joomla article (Code view) whose Access is set to Registered.</p><textarea id="ec" readonly rows="6" style="width:100%;box-sizing:border-box" onclick="this.select()">' . am_h($code) . '</textarea>');
     exit;
 }
