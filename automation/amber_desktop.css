@@ -3,6 +3,7 @@ body{position:relative}
 body::before{content:"";position:absolute;top:0;left:0;right:0;height:8.3vw;min-height:48px;max-height:160px;background:url(https://ambertheauthor.com/files/2026/03/02/clouds-nav-bottom.gif) no-repeat center top/100% 100%;pointer-events:none;z-index:0}
 .wrap{position:relative;z-index:1}
 .side{display:none}
+.bottombar{display:none}
 @media (min-width:860px){
 .wrap{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 400px;column-gap:40px;align-items:start;padding:28px 56px 64px}
 .hero,.card,.pills,.last{grid-column:1}
@@ -31,5 +32,17 @@ img.post{max-width:480px}
 .dots{display:flex;gap:8px;justify-content:center;margin-top:12px}
 .dots button{width:10px;height:10px;min-height:0;padding:0;border-radius:50%;border:0;background:#b9d9bf;cursor:pointer}
 .dots button.cur{background:#0a6b34}
+.bottombar{display:grid;grid-column:1 / -1;grid-row:5;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:34px}
+.bcard{background:#fff;border-radius:28px;padding:26px 24px;box-shadow:0 6px 0 rgba(10,107,52,.18)}
+.bcard h2{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#0a6b34;margin:0 0 14px}
+.bcard p{margin:0 0 16px;line-height:1.45;color:#333}
+.bcard .nums{display:flex;justify-content:space-between;gap:10px}
+.bcard .nums div{text-align:center;flex:1}
+.bcard .nums b{display:block;font-size:40px;line-height:1.1;color:#0a6b34}
+.bcard .nums span{font-size:14px;color:#555}
+.bcard .ups{display:flex;gap:10px;margin:0 0 14px}
+.bcard .up{flex:1;text-decoration:none;color:#0a6b34;font-weight:700;font-size:14px;text-align:center}
+.bcard .up img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;margin-bottom:6px}
+.bcard.promo{background:#f4fff4}
 @media (prefers-reduced-motion:reduce){.rc{animation:none}}
 }

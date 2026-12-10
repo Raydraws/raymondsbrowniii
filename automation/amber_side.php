@@ -42,6 +42,29 @@ function am_side(): string {
         . 'function go(n){c[i].classList.remove("on");i=n;c[i].classList.add("on");var b=d.children;for(var j=0;j<b.length;j++){b[j].className=j===i?"cur":"";}}'
         . 'function start(){if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;t=setInterval(function(){go((i+1)%c.length);},9000);}'
         . 'r.onmouseenter=function(){clearInterval(t);};r.onmouseleave=start;go(0);start();})();</script>';
+    // bottom row (desktop only): progress, coming up, add-on card
+    $b = '';
+    if (function_exists('kitty_stats') && function_exists('am_db')) {
+        try {
+            $st = kitty_stats(am_db());
+            $b .= '<div class="bcard"><h2>Your progress</h2><div class="nums"><div><b>' . (int) $st['posted'] . '</b><span>answers posted</span></div><div><b>' . (int) $st['banked'] . '</b><span>in the kitty</span></div><div><b>' . (int) $st['streak'] . '</b><span>day streak</span></div></div></div>';
+        } catch (Throwable $e) { /* skip this card */ }
+    }
+    if (function_exists('am_lineup') && function_exists('am_url') && function_exists('am_today')) {
+        try {
+            $up = ''; $t = am_today();
+            foreach (am_lineup(3) as $L) {
+                $r = $L['item'] ?? null; if (!$r) { continue; }
+                $d = (string) $L['day'];
+                $n = $d === $t ? 'Today' : ($d === date('Y-m-d', strtotime($t . ' +1 day')) ? 'Tomorrow' : date('D', strtotime($d)));
+                $img = (!empty($r['image']) && is_file(rtrim((string) am_cfg('public_dir'), '/') . '/img/' . $r['image'])) ? '<img src="' . am_h(am_url('img/' . $r['image'])) . '" alt="">' : '';
+                $up .= '<a class="up" href="lineup.php?k=' . $kL . '">' . $img . '<span>' . am_h($n) . '</span></a>';
+            }
+            if ($up !== '') { $b .= '<div class="bcard"><h2>Coming up</h2><div class="ups">' . $up . '</div><a class="sbtn alt" href="lineup.php?k=' . $kL . '">See and reorder my line-up</a></div>'; }
+        } catch (Throwable $e) { /* skip this card */ }
+    }
+    $b .= '<div class="bcard promo"><h2>Planning a book launch?</h2><p>Design by Ray Brown can put together a launch kit for you: graphics, a landing page and a posting plan, ready to share.</p><a class="sbtn alt" href="https://designbyraybrown.com" target="_blank" rel="noopener">Ask about a launch kit</a></div>';
+    $h .= '<div class="bottombar">' . $b . '</div>';
     return $h;
 }
 
