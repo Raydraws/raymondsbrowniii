@@ -48,7 +48,7 @@ function am_shell_extra(): string {
         . 'function start(){if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;t=setInterval(function(){go((i+1)%c.length);},9000);}'
         . 'r.onmouseenter=function(){clearInterval(t);};r.onmouseleave=start;go(0);start();})();</script>';
     $css = '<style>html,body{background:' . $bg . '}'
-        . ($cl !== '' ? 'body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:110px;background:url(' . $cl . ') repeat-x left bottom/auto 100%;pointer-events:none;z-index:0}' : '')
+        . ($cl !== '' ? '.stripe{position:relative;z-index:1}.stripe::after{content:"";position:absolute;top:100%;left:0;right:0;height:8.3vw;min-height:48px;max-height:160px;background:url(' . $cl . ') no-repeat center top/100% 100%;pointer-events:none}' : '')
         . 'main{position:relative;z-index:1}.side{display:none}'
         . '@media(min-width:860px){main{max-width:1180px;display:grid;grid-template-columns:minmax(0,1fr) 400px;column-gap:40px;align-items:start;padding:0 40px}'
         . 'main>.card{grid-column:1}.side{display:block;grid-column:2;grid-row:1;padding-top:0}'

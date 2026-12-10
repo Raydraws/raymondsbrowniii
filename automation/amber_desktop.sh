@@ -48,7 +48,7 @@ echo "cards editor installed"
 SH='~/amber-engine/web/_shell.php'; SD='~/amber-engine/web/_side.php'; TH="$D/side_theme.json"
 ssh $BR "cp $SH $SH.bak-side-$TS" || fail "shell backup"
 scp -q automation/amber_shellside.php automation/amber_shell_patch.py automation/side_theme.json $BR:/tmp/ || fail "shell upload"
-ssh $BR "cp /tmp/amber_shellside.php $SD && python3 /tmp/amber_shell_patch.py $SH; rc=\$?; { test -f $TH || cp /tmp/side_theme.json $TH; }; rm -f /tmp/amber_shellside.php /tmp/amber_shell_patch.py /tmp/side_theme.json; exit \$rc" || { ssh $BR "cp $SH.bak-side-$TS $SH; rm -f $SD"; fail "shell patch failed, backup restored"; }
+ssh $BR "cp /tmp/amber_shellside.php $SD && python3 /tmp/amber_shell_patch.py $SH; rc=\$?; cp /tmp/side_theme.json $TH; rm -f /tmp/amber_shellside.php /tmp/amber_shell_patch.py /tmp/side_theme.json; exit \$rc" || { ssh $BR "cp $SH.bak-side-$TS $SH; rm -f $SD"; fail "shell patch failed, backup restored"; }
 if ! ssh $BR "php -l $SH && php -l $SD && php -l $CE"; then ssh $BR "cp $SH.bak-side-$TS $SH; rm -f $SD"; fail "shell php check failed, backup restored"; fi
 echo "shell side panel installed"
 AFTER=$(curl -s -o /dev/null -w '%{http_code}' "https://bridge.raymondsbrowniii.com/amber/answer.php")
