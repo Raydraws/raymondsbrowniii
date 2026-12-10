@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# amber_desktop.sh: desktop-only layout CSS for Amber's answer page on the bridge (amber/answer.php).
+# MODE=inspect (default, changes nothing: prints the page's <style> blocks only) | apply | restore
+# apply: backs up first, adds a marked CSS block from automation/amber_desktop.css (phone view untouched), php -l checks, restores on failure. Safe to run twice.
+set -u
+MODE=${MODE:-inspect}; BR=${BR:-rsb3b}
+cd "$(dirname "$0")/.." || exit 1
+fail() { echo "FAILED: $1"; exit 1; }
+F='~/bridge.raymondsbrowniii.com/amber/answer.php'
+ssh -o BatchMode=yes -o ConnectTimeout=15 $BR "test -f $F" || fail "answer.php not found at bridge path"
+echo "found: $F ($(ssh $BR "wc -c < $F") bytes)"
+if [ "$MODE" = inspect ]; then
+  echo "--- <style> blocks (nothing else is printed) ---"
+  ssh $BR "awk '/<style/{p=1} p{print} /<\/style>/{p=0}' $F | head -400"
+  echo "--- viewport / wrapper hints ---"
+  ssh $BR "grep -n -iE 'viewport|<body|class=\"(wrap|card|page|shell)' $F | head -20"
+  ssh $BR "ls -1 ~/bridge.raymondsbrowniii.com/amber | head -30"
+  echo "(inspect only: nothing changed)"; exit 0
+fi
+TS=$(date +%Y%m%d-%H%M%S)
+if [ "$MODE" = restore ]; then
+  B=$(ssh $BR "ls -1t $F.bak-desktop-* 2>/dev/null | head -1"); [ -n "$B" ] || fail "no backup found"
+  ssh $BR "cp '$B' $F && php -l $F" || fail "restore"; echo "restored from $B"; exit 0
+fi
+[ "$MODE" = apply ] || fail "MODE must be inspect, apply or restore"
+[ -s automation/amber_desktop.css ] || fail "automation/amber_desktop.css missing"
+ssh $BR "grep -q 'desktop-v1' $F" && fail "desktop-v1 block already present (run restore first to redo)"
+ssh $BR "cp $F $F.bak-desktop-$TS" || fail "backup"
+echo "backup: answer.php.bak-desktop-$TS"
+BEFORE=$(curl -s -o /dev/null -w '%{http_code}' "https://bridge.raymondsbrowniii.com/amber/answer.php")
+# inject CSS by uploading it and splicing (avoids quoting problems)
+scp -q automation/amber_desktop.css $BR:/tmp/amber_desktop.css || fail "css upload"
+ssh $BR "python3 - <<'PY'
+import os
+p=os.path.expanduser('~/bridge.raymondsbrowniii.com/amber/answer.php')
+s=open(p,encoding='utf-8').read()
+c=open('/tmp/amber_desktop.css',encoding='utf-8').read()
+i=s.rfind('</style>')
+assert i>0,'no </style>'
+open(p,'w',encoding='utf-8').write(s[:i]+'\\n/* desktop-v1 */\\n'+c+'\\n/* end desktop-v1 */\\n'+s[i:])
+PY
+rm -f /tmp/amber_desktop.css"
+if ! ssh $BR "php -l $F"; then ssh $BR "cp $F.bak-desktop-$TS $F"; fail "php check failed, backup restored"; fi
+AFTER=$(curl -s -o /dev/null -w '%{http_code}' "https://bridge.raymondsbrowniii.com/amber/answer.php")
+echo "page status before/after: $BEFORE / $AFTER"
+if [ "$BEFORE" != "$AFTER" ]; then ssh $BR "cp $F.bak-desktop-$TS $F"; fail "status changed, backup restored"; fi
+echo "AMBER DESKTOP CSS LIVE"
