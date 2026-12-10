@@ -104,40 +104,43 @@ if (is_array($j)) {
 }
 $self = $base0 . 'member.php?k=' . $k; // absolute links, so they work when this page is shown inside the client's site
 foreach ($tools as $ti => $tt) { if (!preg_match('#^https?://#i', $tt[2])) { $tools[$ti][2] = $base0 . $tt[2]; } }
+function mh_ico(string $n): string { // small line icons (24px), drawn in the current text colour
+    $d = ['chat' => 'M4 5h16v11H9l-5 4z', 'heart' => 'M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.400-7 10-7 10z', 'list' => 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', 'sliders' => 'M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6', 'user' => 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.500-6 8-6s8 2 8 6', 'spark' => 'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z', 'bell' => 'M6 17h12l-2-3v-4a4 4 0 0 0-8 0v4zM10 20h4', 'tag' => 'M3 12V4h8l10 10-8 8zM7.500 8h.01', 'cal' => 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4'];
+    return '<svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' . ($d[$n] ?? $d['spark']) . '"/></svg>';
+}
+$secIco = ['updates' => 'bell', 'deals' => 'tag', 'events' => 'cal'];
+$bar = '<div class="dbar" role="region" aria-label="From Design by Ray Brown"><div class="dbrand"><span class="dmark">DBRB</span><span class="dtag">From<b>Design by Ray Brown</b></span></div><div class="dcols">';
+foreach ($secs as $sk => $label) {
+    if (in_array($sk, $hide, true)) { continue; }
+    $r = $feed[$sk][0];
+    $bar .= '<div class="dcol"><span class="dl">' . mh_ico($secIco[$sk]) . am_h($label) . '</span><b>' . am_h($r['title']) . '</b><span class="dt">' . am_h($r['text']) . '</span>'
+        . (($r['url'] !== '' && $r['button'] !== '') ? '<a class="lk" href="' . am_h($r['url']) . '" target="_blank" rel="noopener">' . am_h($r['button']) . ' &rarr;</a>' : '')
+        . '<a class="dx" href="' . am_h($self . '&toggle=' . $sk) . '">Hide</a></div>';
+}
+$bar .= '</div><div class="dact"><a class="ob" href="' . am_h($help) . '" target="_blank" rel="noopener">Message Ray</a><a class="dn" href="https://designbyraybrown.com" target="_blank" rel="noopener">Get the newsletter</a></div>';
+if ($hide) {
+    $bar .= '<p class="hid">Hidden: ';
+    foreach ($hide as $sk) { $bar .= '<a href="' . am_h($self . '&toggle=' . $sk) . '">Show ' . am_h(strtolower($secs[$sk])) . '</a>'; }
+    $bar .= '</p>';
+}
+$bar .= '</div>';
+$tIco = ['Answer a question' => 'chat', 'Add a resource shout-out' => 'heart', 'My line-up' => 'list', 'My settings' => 'sliders', 'My account' => 'user'];
 $h = '<style>.mh h1,.mh h2,.nxt b{font-weight:800!important}.mh h1{margin:0 0 4px}.mh .sub{margin:0 0 18px;color:#2d5a3a}.mstats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 18px}.mstats div{background:#0a6b34;color:#fff;border-radius:18px;padding:14px;text-align:center}.mstats b{display:block;font-size:34px;line-height:1.1}.mstats span{font-size:14px}'
    . '.nxt{background:#f4fff4;border:2px solid #0a6b34;border-radius:18px;padding:14px 16px;margin:0 0 18px}.nxt b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#0a6b34}'
    . '.mt{display:grid;grid-template-columns:1fr;gap:14px;margin:0 0 18px}@media(min-width:700px){.mt{grid-template-columns:repeat(2,1fr)}}@media(min-width:1000px){.mt{grid-template-columns:repeat(4,1fr)}}'
    . '.mt .t{border:2px solid #0a6b34;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;background:#fff}.mt .t h2{margin:0;font-size:18px}.mt .t p{margin:0;flex:1}'
    . '.mb{display:inline-block;background:#0a6b34;color:#fff;font-weight:bold;text-decoration:none;border-radius:999px;padding:10px 18px;text-align:center}.mt .t.soon{opacity:.65}'
-   . '.pl{display:grid;grid-template-columns:1fr;gap:14px}@media(min-width:700px){.pl{grid-template-columns:1fr 1fr}}.pl div{background:#f4fff4;border-radius:18px;padding:16px}.pl h2{margin:0 0 6px;font-size:18px}.dbrb{margin:26px 0 0}.dbrb .eye{display:block;font-weight:800;letter-spacing:.12em;font-size:13px;text-transform:uppercase;color:#ff3c00;margin:0 0 10px}.dg{display:grid;grid-template-columns:1fr;gap:14px}@media(min-width:900px){.dg{grid-template-columns:repeat(3,1fr)}}.dc{background:#fff;border:2px solid #1d1d1b;border-radius:14px 14px 14px 44px;padding:16px 16px 20px;display:flex;flex-direction:column;gap:6px}.dc h2{margin:0;font-size:18px}.dc h3{margin:0;font-size:16px;font-weight:800}.dc p{margin:0}.dc .lk{margin-top:6px;font-weight:700;color:#ff3c00}.dc .hd{margin-top:auto;font-size:13px}.dc .hd a{color:#555}.hid{margin:10px 0 0;font-size:14px}.hid a{color:#ff3c00;font-weight:700;margin-right:12px}.msg{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:22px 0 0;padding:18px;background:#fff;border:2px solid #ff3c00;border-radius:14px 14px 14px 44px}.msg b{flex:1 1 220px;font-size:18px}.ob{display:inline-block;background:#ff3c00;color:#fff!important;font-weight:800;text-decoration:none;border-radius:999px;padding:12px 22px}.pw{margin:22px 0 0;text-align:center;font-size:14px;color:#2d5a3a}.pw a{color:#1d1d1b;font-weight:800}</style>'
+   . '.pl{display:grid;grid-template-columns:1fr;gap:14px}@media(min-width:700px){.pl{grid-template-columns:1fr 1fr}}.pl div{background:#f4fff4;border-radius:18px;padding:16px}.pl h2{margin:0 0 6px;font-size:18px}.dbrb{margin:26px 0 0}.dbrb .eye{display:block;font-weight:800;letter-spacing:.12em;font-size:13px;text-transform:uppercase;color:#ff3c00;margin:0 0 10px}.dg{display:grid;grid-template-columns:1fr;gap:14px}@media(min-width:900px){.dg{grid-template-columns:repeat(3,1fr)}}.dc{background:#fff;border:2px solid #1d1d1b;border-radius:14px 14px 14px 44px;padding:16px 16px 20px;display:flex;flex-direction:column;gap:6px}.dc h2{margin:0;font-size:18px}.dc h3{margin:0;font-size:16px;font-weight:800}.dc p{margin:0}.dc .lk{margin-top:6px;font-weight:700;color:#ff3c00}.dc .hd{margin-top:auto;font-size:13px}.dc .hd a{color:#555}.hid{margin:10px 0 0;font-size:14px}.hid a{color:#ff3c00;font-weight:700;margin-right:12px}.msg{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:22px 0 0;padding:18px;background:#fff;border:2px solid #ff3c00;border-radius:14px 14px 14px 44px}.msg b{flex:1 1 220px;font-size:18px}.ob{display:inline-block;background:#ff3c00;color:#fff!important;font-weight:800;text-decoration:none;border-radius:999px;padding:12px 22px}.pw{margin:22px 0 0;text-align:center;font-size:14px;color:#2d5a3a}.pw a{color:#1d1d1b;font-weight:800}.dbar{display:grid;grid-template-columns:1fr;gap:14px;background:#1d1d1b;color:#fff;border-top:5px solid #ff3c00;border-radius:14px 14px 14px 44px;padding:16px 20px 18px;margin:0 0 20px}@media(min-width:1000px){.dbar{grid-template-columns:auto 1fr auto;align-items:center;gap:22px}}.dbrand{display:flex;align-items:center;gap:10px}.dmark{background:#ff3c00;color:#fff;font-weight:900;letter-spacing:.06em;border-radius:8px 8px 8px 16px;padding:8px 10px}.dtag{font-size:12px;line-height:1.2;text-transform:uppercase;letter-spacing:.08em;color:#cfcfcb}.dtag b{display:block;color:#fff;font-size:13px}.dcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}.dcol{display:flex;flex-direction:column;gap:3px;border-left:2px solid #3a3a37;padding-left:12px}.dl{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#ff3c00}.dcol b{font-size:15px}.dt{font-size:13px;color:#e4e4e0}.dbar .lk{font-weight:800;color:#ff3c00;text-decoration:none}.dx{font-size:12px;color:#9d9d98!important}.dact{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.dn{color:#fff!important;font-size:13px;text-decoration:underline}.dbar .hid{grid-column:1/-1;margin:0;color:#cfcfcb}.ob{display:inline-block;background:#ff3c00;color:#fff!important;font-weight:800;text-decoration:none;border-radius:999px;padding:11px 20px}.pw{margin:22px 0 0;text-align:center;font-size:14px;color:#2d5a3a}.pw a{color:#1d1d1b;font-weight:800}.mt .t h2{display:flex;align-items:center;gap:8px}.mt .ic{flex:none;color:#0a6b34}</style>'
    . '<div class="mh"><h1>Hi ' . am_h($name) . '!</h1><p class="sub">Your tools in one place.</p>'
+   . $bar
    . '<div class="mstats"><div><b>' . (int) $st['posted'] . '</b><span>answers posted</span></div><div><b>' . (int) $st['banked'] . '</b><span>in the kitty</span></div><div><b>' . (int) $st['streak'] . '</b><span>day streak</span></div></div>'
    . ($next !== '' ? '<div class="nxt"><b>Posting next</b>' . am_h($next) . '</div>' : '')
    . '<div class="mt">';
-foreach ($tools as $t) { $h .= '<div class="t"><h2>' . am_h($t[0]) . '</h2><p>' . am_h($t[1]) . '</p><a class="mb" href="' . am_h($t[2]) . '">' . am_h($t[3]) . '</a></div>'; }
-$h .= '<div class="t soon"><h2>Animate a post</h2><p>Bring a post to life with one tap. Coming soon.</p></div></div>'
+foreach ($tools as $t) { $h .= '<div class="t"><h2>' . mh_ico($tIco[$t[0]] ?? 'spark') . am_h($t[0]) . '</h2><p>' . am_h($t[1]) . '</p><a class="mb" href="' . am_h($t[2]) . '">' . am_h($t[3]) . '</a></div>'; }
+$h .= '<div class="t soon"><h2>' . mh_ico('spark') . 'Animate a post</h2><p>Bring a post to life with one tap. Coming soon.</p></div></div>'
    . '<div class="pl"><div><h2>Your plan</h2><p>' . am_h($plan) . '</p>' . ($note !== '' ? '<p>' . am_h($note) . '</p>' : '') . '</div>'
    . '<div><h2>Need a hand?</h2><p>Questions or want something changed? We will take care of it.</p></div></div>';
-$h .= '<div class="dbrb"><span class="eye">From Design by Ray Brown</span><div class="dg">';
-foreach ($secs as $sk => $label) {
-    if (in_array($sk, $hide, true)) { continue; }
-    $h .= '<div class="dc"><h2>' . am_h($label) . '</h2>';
-    foreach ($feed[$sk] as $r) {
-        $h .= '<h3>' . am_h($r['title']) . '</h3><p>' . am_h($r['text']) . '</p>'
-            . (($r['url'] !== '' && $r['button'] !== '') ? '<a class="lk" href="' . am_h($r['url']) . '" target="_blank" rel="noopener">' . am_h($r['button']) . ' &rarr;</a>' : '');
-    }
-    $h .= '<span class="hd"><a href="' . am_h($self . '&toggle=' . $sk) . '">Hide this section</a></span></div>';
-}
-$h .= '</div>';
-if ($hide) {
-    $h .= '<p class="hid">Hidden: ';
-    foreach ($hide as $sk) { $h .= '<a href="' . am_h($self . '&toggle=' . $sk) . '">Show ' . am_h(strtolower($secs[$sk])) . '</a>'; }
-    $h .= '</p>';
-}
-$h .= '</div>'
-   . '<div class="msg"><b>Questions, or something to change? Message Ray.</b><a class="ob" href="' . am_h($help) . '" target="_blank" rel="noopener">Message Ray</a>'
-   . '<a class="ob" style="background:#1d1d1b" href="https://designbyraybrown.com" target="_blank" rel="noopener">Get the newsletter</a></div>'
-   . '<p class="pw">Powered by <a href="https://designbyraybrown.com" target="_blank" rel="noopener">Design by Ray Brown</a></p></div>';
+$h .= '<p class="pw">Powered by <a href="https://designbyraybrown.com" target="_blank" rel="noopener">Design by Ray Brown</a></p></div>';
 if (isset($_GET['frag'])) { // loaded inside the client's own site
     $o = (string) ($m['site'] ?? '');
     if ($o !== '' && preg_match('#^https://[a-z0-9.-]+$#i', $o)) { header('Access-Control-Allow-Origin: ' . $o); header('Vary: Origin'); }
