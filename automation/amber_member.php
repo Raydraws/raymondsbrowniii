@@ -153,7 +153,11 @@ $h .= '<div class="t soon"><h2>' . mh_ico('spark') . 'Animate a post</h2><p>Brin
 $h .= '<p class="pw">Powered by <a href="https://designbyraybrown.com" target="_blank" rel="noopener">Design by Ray Brown</a></p></div>';
 if (isset($_GET['frag'])) { // loaded inside the client's own site
     $o = (string) ($m['site'] ?? '');
-    if ($o !== '' && preg_match('#^https://[a-z0-9.-]+$#i', $o)) { header('Access-Control-Allow-Origin: ' . $o); header('Vary: Origin'); }
+    if ($o !== '' && preg_match('#^https://[a-z0-9.-]+$#i', $o)) {
+        $req = (string) ($_SERVER['HTTP_ORIGIN'] ?? ''); // also allow the www / non-www twin of her site
+        $twin = preg_match('#^https://www\.#i', $o) ? preg_replace('#^https://www\.#i', 'https://', $o) : preg_replace('#^https://#', 'https://www.', $o);
+        header('Access-Control-Allow-Origin: ' . (strcasecmp($req, $twin) === 0 ? $twin : $o)); header('Vary: Origin');
+    }
     header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: no-store');
     echo $h; exit;
 }

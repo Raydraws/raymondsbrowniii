@@ -9,7 +9,10 @@ $m = is_file($mf) ? (json_decode((string) file_get_contents($mf), true) ?: []) :
 $site = trim((string) ($m['site'] ?? ''));
 $origin = preg_match('#^https://[a-z0-9.-]+#i', $site, $o) ? $o[0] : '';
 header_remove('X-Frame-Options');
-if ($origin !== '') { header('Content-Security-Policy: frame-ancestors ' . $origin); }
+if ($origin !== '') {
+    $twin = preg_match('#^https://www\.#i', $origin) ? preg_replace('#^https://www\.#i', 'https://', $origin) : preg_replace('#^https://#', 'https://www.', $origin);
+    header('Content-Security-Policy: frame-ancestors ' . $origin . ' ' . $twin);
+}
 header('Cache-Control: no-store');
 function mm_out(string $msg, bool $ok): void {
     echo '<!doctype html><meta charset="utf-8"><body style="margin:0;font:600 15px system-ui,sans-serif;color:' . ($ok ? '#1b6b2f' : '#b00020') . '">' . htmlspecialchars($msg) . '</body>';
