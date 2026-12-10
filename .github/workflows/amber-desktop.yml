@@ -5,7 +5,7 @@ on:
       mode:
         description: "inspect (prints CSS, changes nothing) / apply / restore"
         type: choice
-        options: [inspect, apply, restore]
+        options: [inspect, show, apply, restore]
         default: inspect
 permissions:
   contents: read
@@ -30,10 +30,12 @@ jobs:
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/ci_key ~/.ssh/config ~/.ssh/known_hosts
       - name: Inspect (changes nothing)
-        run: MODE=inspect bash automation/amber_desktop.sh
+        env:
+          MODE: ${{ inputs.mode == 'show' && 'show' || 'inspect' }}
+        run: bash automation/amber_desktop.sh
   change:
     needs: inspect
-    if: ${{ inputs.mode != 'inspect' }}
+    if: ${{ inputs.mode == 'apply' || inputs.mode == 'restore' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: live-sites

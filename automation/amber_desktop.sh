@@ -9,6 +9,11 @@ fail() { echo "FAILED: $1"; exit 1; }
 D='~/bridge.raymondsbrowniii.com/amber'; TARGET=${TARGET:-_page.php}; F="$D/$TARGET"
 ssh -o BatchMode=yes -o ConnectTimeout=15 $BR "test -f $F" || fail "$TARGET not found at bridge path"
 echo "found: $F ($(ssh $BR "wc -c < $F") bytes)"
+if [ "$MODE" = show ]; then
+  echo "--- $TARGET without its CSS (32-hex keys and emails hidden) ---"
+  ssh $BR "python3 -c \"import re,os;s=open(os.path.expanduser('$F')).read();s=re.sub(r'<style>.*?</style>','<style>...</style>',s,flags=re.S);s=re.sub(r'[0-9a-f]{32}','<hex32>',s);s=re.sub(r'[\\w.+-]+@[\\w.-]+','<email>',s);print(s)\""
+  exit 0
+fi
 if [ "$MODE" = inspect ]; then
   for X in _page.php lineup.php; do
     echo "--- $X: <style> blocks (nothing else is printed) ---"
