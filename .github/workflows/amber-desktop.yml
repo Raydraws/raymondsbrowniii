@@ -7,15 +7,15 @@ on:
         type: choice
         options: [inspect, show, apply, restore]
         default: inspect
+      target:
+        description: "file in the amber folder (show mode)"
+        type: string
+        default: _page.php
 permissions:
   contents: read
 concurrency:
   group: amber-desktop
   cancel-in-progress: false
-      target:
-        description: "file in the amber folder (show mode)"
-        type: string
-        default: _page.php
 jobs:
   inspect:
     runs-on: ubuntu-latest
