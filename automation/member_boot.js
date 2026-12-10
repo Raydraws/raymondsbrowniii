@@ -7,6 +7,27 @@
   var k = b.getAttribute("data-k");
   var base = "https://bridge.raymondsbrowniii.com/amber/member.php?k=" + encodeURIComponent(k) + "&frag=1&n=there";
   var who = "";
+  var st = document.createElement("style");
+  st.textContent = ".pagenavigation{display:none!important}";
+  document.head.appendChild(st);
+  function csrf() {
+    try {
+      var o = document.querySelector("script.joomla-script-options");
+      return JSON.parse(o.textContent)["csrf.token"] || "";
+    } catch (e) { return ""; }
+  }
+  function logout() {
+    var t = csrf();
+    if (!t || b.querySelector(".mh-out")) { return; }
+    var f = document.createElement("form");
+    f.className = "mh-out";
+    f.method = "post";
+    f.action = "/index.php?option=com_users&task=user.logout";
+    f.style.cssText = "float:right;margin:0 0 8px 12px";
+    f.innerHTML = '<input type="hidden" name="' + t + '" value="1"><input type="hidden" name="return" value="' + btoa("/") + '"><button type="submit" style="border:2px solid #1d1d1b;background:#fff;color:#1d1d1b;font:700 14px system-ui,sans-serif;border-radius:999px;padding:8px 16px;cursor:pointer">Log out</button>';
+    var mh = b.firstElementChild;
+    if (mh) { mh.insertBefore(f, mh.firstChild); }
+  }
   function hi() {
     var h = b.getElementsByTagName("h1")[0];
     if (h && who && h.firstChild) { h.firstChild.nodeValue = "Hi " + who + "!"; }
@@ -25,6 +46,7 @@
     }).then(function (h) {
       b.innerHTML = h;
       hi();
+      logout();
     }).catch(function () {
       if (n < 4) { setTimeout(function () { load(n + 1); }, 1500); }
       else { b.innerHTML = "<p>Could not load. Please refresh the page.</p>"; }
