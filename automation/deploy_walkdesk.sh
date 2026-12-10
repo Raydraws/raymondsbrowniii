@@ -5,11 +5,12 @@ set -u
 APPLY=${APPLY:-0}; BR=${BR:-rsb3b}; HUB=${HUB:-rsb3}
 cd "$(dirname "$0")/.." || exit 1
 fail() { echo "FAILED: $1"; exit 1; }
+retry() { local n=1; while :; do "$@"; local rc=$?; [ $rc -ne 255 ] && return $rc; [ $n -ge 3 ] && return $rc; echo "connection failed (attempt $n of 3), retrying in 10s" >&2; n=$((n+1)); sleep 10; done; }  # retries only ssh/scp connection errors (exit 255)
 for f in bridge-walkdesk/*.php hub-walkdesk/*.php; do php -l "$f" >/dev/null || fail "php syntax check: $f"; done
 echo "syntax ok"
-ssh -o BatchMode=yes -o ConnectTimeout=15 $BR 'test -d ~/bridge.raymondsbrowniii.com && test -d ~/downloads.raysbeats.com/previews && test -d ~/foc-bridge-private' || fail "bridge folders not as expected"
+retry ssh -o BatchMode=yes -o ConnectTimeout=15 $BR 'test -d ~/bridge.raymondsbrowniii.com && test -d ~/downloads.raysbeats.com/previews && test -d ~/foc-bridge-private' || fail "bridge folders not as expected"
 echo "bridge folders ok"
-ROOT=$(ssh -o BatchMode=yes -o ConnectTimeout=15 $HUB 'for d in $(find "$HOME" -maxdepth 4 -path "*/plugins/system/rsbsppb" -type d 2>/dev/null); do echo "${d%/plugins/system/rsbsppb}"; done')
+ROOT=$(retry ssh -o BatchMode=yes -o ConnectTimeout=15 $HUB 'for d in $(find "$HOME" -maxdepth 4 -path "*/plugins/system/rsbsppb" -type d 2>/dev/null); do echo "${d%/plugins/system/rsbsppb}"; done')
 [ "$(printf '%s\n' "$ROOT" | grep -c .)" = 1 ] || fail "need exactly one hub web root, found: $(printf '%s\n' "$ROOT" | grep -c .)"
 echo "hub web root found (1)"
 OV="$ROOT/templates/shaper_helixultimate/html/com_users/profile/default.php"
@@ -24,14 +25,14 @@ ssh $BR "set -e; mkdir -p ~/backups ~/foc-bridge-private/data/walkdesk; chmod 70
   [ -f ~/bridge.raymondsbrowniii.com/walkdesk.php ] && cp -a ~/bridge.raymondsbrowniii.com/walkdesk.php ~/backups/walkdesk-$TS.php || true
   [ -f ~/foc-bridge-private/data/walkdesk/state.json ] && cp -a ~/foc-bridge-private/data/walkdesk/state.json ~/backups/walkdesk-state-$TS.json || true
   [ -s ~/foc-bridge-private/data/walkdesk/secret ] || { umask 077; openssl rand -hex 32 > ~/foc-bridge-private/data/walkdesk/secret; }" || fail "bridge setup"
-scp -q bridge-walkdesk/walkdesk.php bridge-walkdesk/walklib.json $BR:bridge.raymondsbrowniii.com/ || fail "bridge copy"
+retry scp -q bridge-walkdesk/walkdesk.php bridge-walkdesk/walklib.json $BR:bridge.raymondsbrowniii.com/ || fail "bridge copy"
 echo "bridge updated"
 echo "== hub"
 ssh $HUB "set -e; mkdir -p '$ROOT/walk-desk'; [ -f '$ROOT/walk-desk/index.php' ] && cp -a '$ROOT/walk-desk/index.php' '$ROOT/walk-desk/index.php.bak-$TS' || true" || fail "hub folder"
-scp -q hub-walkdesk/*.php hub-walkdesk/.htaccess $HUB:"$ROOT/walk-desk/" || fail "hub copy"
+retry scp -q hub-walkdesk/*.php hub-walkdesk/.htaccess $HUB:"$ROOT/walk-desk/" || fail "hub copy"
 ssh $HUB "rm -f '$ROOT/walk-desk/setpw.php'"
 ssh $HUB "set -e; mkdir -p '$(dirname "$OV")'; if [ -f '$OV' ] && ! grep -q 'Walk Desk "My page"' '$OV'; then cp -a '$OV' '$OV.bak-$TS'; fi" || fail "override backup"
-scp -q hub-override/com_users/profile/default.php $HUB:"$OV" || fail "override copy"
+retry scp -q hub-override/com_users/profile/default.php $HUB:"$OV" || fail "override copy"
 ssh $BR 'cat ~/foc-bridge-private/data/walkdesk/secret' | ssh $HUB "umask 077; cat > '$ROOT/walk-desk/.secret.tmp' && cd '$ROOT/walk-desk' && php -r '
 \$old = is_file(\"config.php\") ? (require \"config.php\") : [];
 \$c = [\"bridge_url\" => \"https://bridge.raymondsbrowniii.com/walkdesk.php\", \"secret\" => trim(file_get_contents(\".secret.tmp\")), ];
