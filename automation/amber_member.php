@@ -38,18 +38,21 @@ try {
         }
     }
 } catch (Throwable $e) { }
-if (isset($_GET['embed'])) { // super-user helper: ready-to-paste Joomla embed (put it in a Registered-only article)
-    $src = 'https://bridge.raymondsbrowniii.com/' . trim(dirname($_SERVER['SCRIPT_NAME']), '/') . '/member.php?k=' . $k;
-    $code = '<div id="mh-box"><iframe src="' . $src . '" title="Member home" style="width:100%;height:1100px;border:0"></iframe></div>';
-    am_shell('Embed code', '<h1>Embed code</h1><p>Paste this into a Joomla article (Source / Code view) whose Access is set to Registered.</p><textarea readonly rows="6" style="width:100%;box-sizing:border-box" onclick="this.select()">' . am_h($code) . '</textarea>');
+if (isset($_GET['embed'])) { // super-user helper: ready-to-paste Joomla snippet (put it in a Registered-only article)
+    $src = 'https://bridge.raymondsbrowniii.com/' . trim(dirname($_SERVER['SCRIPT_NAME']), '/') . '/member.php?k=' . $k . '&frag=1';
+    $code = '<div id="mh-box"><p>Loading your member home...</p></div><script>fetch("' . $src . '").then(function(r){return r.text();}).then(function(h){document.getElementById("mh-box").innerHTML=h;}).catch(function(){document.getElementById("mh-box").innerHTML="<p>Could not load. Please refresh the page.</p>";});</script>';
+    am_shell('Embed code', '<h1>Embed code</h1><p>Paste this into a Joomla article (Code view) whose Access is set to Registered.</p><textarea id="ec" readonly rows="6" style="width:100%;box-sizing:border-box" onclick="this.select()">' . am_h($code) . '</textarea>');
     exit;
 }
+$site = rtrim((string) ($m['site'] ?? ''), '/');
+if (!preg_match('#^https://[a-z0-9.-]+$#i', $site)) { $site = ''; }
 $tools = [
-    ['Answer a question', 'Bank a few answers. They post on days you are busy.', 'answer.php?k=' . $kA, 'Open'],
+    ['Answer a question', 'Bank a few answers. They post on days you are busy.', $site !== '' ? $site . '/daily-question.html?k=' . $kA : 'answer.php?k=' . $kA, 'Open'],
     ['Add a resource shout-out', 'Feature a group you love on your homepage.', 'answer.php?k=' . $kA . '&only=res', 'Open'],
     ['My line-up', 'See what posts next and reorder it.', 'lineup.php?k=' . $kL, 'Open'],
     ['My settings', 'Times, tone and what goes out.', 'settings.php?k=' . $kS, 'Open'],
 ];
+if ($site !== '') { $tools[] = ['My account', 'Change your name, email or password.', $site . '/index.php?option=com_users&view=profile&layout=edit', 'Open']; }
 foreach (array_slice((array) ($m['tools'] ?? []), 0, 4) as $x) {
     if (is_array($x) && !empty($x['title']) && !empty($x['url']) && preg_match('#^https?://#i', (string) $x['url'])) {
         $tools[] = [(string) $x['title'], (string) ($x['text'] ?? ''), (string) $x['url'], (string) ($x['button'] ?? 'Open')];
@@ -69,4 +72,10 @@ foreach ($tools as $t) { $h .= '<div class="t"><h2>' . am_h($t[0]) . '</h2><p>' 
 $h .= '<div class="t soon"><h2>Animate a post</h2><p>Bring a post to life with one tap. Coming soon.</p></div></div>'
    . '<div class="pl"><div><h2>Your plan</h2><p>' . am_h($plan) . '</p>' . ($note !== '' ? '<p>' . am_h($note) . '</p>' : '') . '</div>'
    . '<div><h2>Need a hand?</h2><p>Questions or want something changed? Email <a href="mailto:' . am_h($help) . '">' . am_h($help) . '</a> and we will take care of it.</p></div></div></div>';
+if (isset($_GET['frag'])) { // loaded inside the client's own site
+    $o = (string) ($m['site'] ?? '');
+    if ($o !== '' && preg_match('#^https://[a-z0-9.-]+$#i', $o)) { header('Access-Control-Allow-Origin: ' . $o); header('Vary: Origin'); }
+    header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: no-store');
+    echo $h; exit;
+}
 am_shell('Member home', $h);

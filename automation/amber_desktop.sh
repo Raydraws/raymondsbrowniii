@@ -57,7 +57,7 @@ ssh $BR "test -f $MH && cp $MH $MH.bak-member-$TS || true"
 scp -q automation/amber_member.php $BR:/tmp/amber_member.php || fail "member upload"
 ssh $BR "cp /tmp/amber_member.php $MH && rm -f /tmp/amber_member.php && printf '%s\\n' '<?php require __DIR__ . \"/_engine.php\"; require \$engine . \"/web/member.php\";' > $D/member.php" || fail "member install"
 if ! ssh $BR "php -l $MH && php -l $D/member.php"; then ssh $BR "rm -f $MH $D/member.php"; fail "member php check failed, removed"; fi
-ssh $BR "test -f $D/member.json" || scp -q automation/member_amber.json $BR:$D/member.json
+scp -q automation/member_amber.json $BR:$D/member.json # Amber settings file (overwritten on apply until clients edit it themselves)
 echo "member home installed"
 AFTER=$(curl -s -o /dev/null -w '%{http_code}' "https://bridge.raymondsbrowniii.com/amber/answer.php")
 echo "page status before/after: $BEFORE / $AFTER"
