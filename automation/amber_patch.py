@@ -21,5 +21,9 @@ if 'am_side()' not in tail:
     old = "$below . '</main>"
     assert old in s, 'main marker not found'
     s = s.replace(old, "$below . am_side() . '</main>", 1)
+card_old = "'<div class=\"card\">' . $body . '</div>'"
+if 'am_progress()' not in s.split('function am_page(')[1]:
+    assert card_old in s, 'card marker not found'
+    s = s.replace(card_old, "'<div class=\"card\">' . $body . am_progress() . '</div>'", 1)
 open(p, 'w', encoding='utf-8').write(s)
 print('patched')

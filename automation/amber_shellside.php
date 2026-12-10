@@ -56,10 +56,9 @@ function am_shell_extra(): string {
         . '.sidecard h2{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#0a6b34;margin:0 0 14px}.sidecard p{margin:0 0 16px;line-height:1.45;color:#333}'
         . '.sbtn{display:block;text-align:center;text-decoration:none;font-weight:700;font-size:17px;border-radius:28px;padding:14px 18px;margin:0 0 10px;background:#0a6b34;color:#fff}'
         . '.sbtn.alt{background:#fff;color:#0a6b34;border:2px solid #0a6b34}.sbtn:hover{filter:brightness(1.1)}'
-        . '.rot{min-height:210px;background:#f4fff4}.rc{display:none;animation:rcin .6s ease}.rc.on{display:block}.rc:last-of-type{margin:0}'
-        . '@keyframes rcin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}'
+        . '.rot{display:grid;background:#f4fff4}.rc{display:block;grid-area:1 / 1;opacity:0;visibility:hidden;transition:opacity .5s ease}.rc.on{opacity:1;visibility:visible}.rc p:last-child{margin-bottom:0}.rot .dots{grid-area:2 / 1}'
         . '.dots{display:flex;gap:8px;justify-content:center;margin-top:12px}.dots button{width:10px;height:10px;min-height:0;padding:0;margin:0;border-radius:50%;border:0;background:#b9d9bf;cursor:pointer}.dots button.cur{background:#0a6b34}'
-        . '@media(prefers-reduced-motion:reduce){.rc{animation:none}}}</style>';
+        . '@media(prefers-reduced-motion:reduce){.rc{transition:none}}}</style>';
     // inside the client's own website (an iframe) the site header is already there, so hide this page's own header bar
     $emb = '<script>try{if(self!==top){document.documentElement.className+=" emb";}}catch(e){document.documentElement.className+=" emb";}</script>';
     return $css . $emb . $h;

@@ -1,1 +1,18 @@
-{"clouds":"https://ambertheauthor.com/files/2026/03/02/clouds-nav-bottom.gif","bg":"#89e195"}
+{
+ "clouds": "https://ambertheauthor.com/files/2026/03/02/clouds-nav-bottom.gif",
+ "bg": "#89e195",
+ "site_links": [
+  {
+   "label": "Books",
+   "url": "https://ambertheauthor.com/books.html"
+  },
+  {
+   "label": "Photos",
+   "url": "https://ambertheauthor.com/photos.html"
+  },
+  {
+   "label": "Amber's Angels",
+   "url": "https://ambertheauthor.com/ambers-angels.html"
+  }
+ ]
+}
