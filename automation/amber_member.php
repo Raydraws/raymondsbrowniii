@@ -58,7 +58,7 @@ foreach (array_slice((array) ($m['tools'] ?? []), 0, 4) as $x) {
         $tools[] = [(string) $x['title'], (string) ($x['text'] ?? ''), (string) $x['url'], (string) ($x['button'] ?? 'Open')];
     }
 }
-$h = '<style>.mh h1{margin:0 0 4px}.mh .sub{margin:0 0 18px;color:#2d5a3a}.mstats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 18px}.mstats div{background:#0a6b34;color:#fff;border-radius:18px;padding:14px;text-align:center}.mstats b{display:block;font-size:34px;line-height:1.1}.mstats span{font-size:14px}'
+$h = '<style>.mh h1,.mh h2,.nxt b{font-weight:800!important}.mh h1{margin:0 0 4px}.mh .sub{margin:0 0 18px;color:#2d5a3a}.mstats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 18px}.mstats div{background:#0a6b34;color:#fff;border-radius:18px;padding:14px;text-align:center}.mstats b{display:block;font-size:34px;line-height:1.1}.mstats span{font-size:14px}'
    . '.nxt{background:#f4fff4;border:2px solid #0a6b34;border-radius:18px;padding:14px 16px;margin:0 0 18px}.nxt b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#0a6b34}'
    . '.mt{display:grid;grid-template-columns:1fr;gap:14px;margin:0 0 18px}@media(min-width:700px){.mt{grid-template-columns:repeat(2,1fr)}}@media(min-width:1000px){.mt{grid-template-columns:repeat(4,1fr)}}'
    . '.mt .t{border:2px solid #0a6b34;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;background:#fff}.mt .t h2{margin:0;font-size:18px}.mt .t p{margin:0;flex:1}'
