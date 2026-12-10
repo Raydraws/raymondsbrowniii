@@ -12,6 +12,10 @@ permissions:
 concurrency:
   group: amber-desktop
   cancel-in-progress: false
+      target:
+        description: "file in the amber folder (show mode)"
+        type: string
+        default: _page.php
 jobs:
   inspect:
     runs-on: ubuntu-latest
@@ -32,6 +36,7 @@ jobs:
       - name: Inspect (changes nothing)
         env:
           MODE: ${{ inputs.mode == 'show' && 'show' || 'inspect' }}
+          TARGET: ${{ inputs.target }}
         run: bash automation/amber_desktop.sh
   change:
     needs: inspect
