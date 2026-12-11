@@ -7,8 +7,8 @@ MODE=${MODE:-inspect}; BR=${BR:-rsb3b}
 cd "$(dirname "$0")/.." || exit 1
 fail() { echo "FAILED: $1"; exit 1; }
 # the host sometimes resets SSH connections; retry only on a connection error (exit 255), with a growing pause
-ssh() { local n=0 rc; while :; do command ssh -o ConnectTimeout=20 -o ServerAliveInterval=10 "$@"; rc=$?; [ $rc -ne 255 ] && return $rc; n=$((n+1)); [ $n -ge 5 ] && return 255; echo "ssh connection reset, retry $n" >&2; sleep $((n*15)); done; }
-scp() { local n=0 rc; while :; do command scp -o ConnectTimeout=20 "$@"; rc=$?; [ $rc -ne 255 ] && return $rc; n=$((n+1)); [ $n -ge 5 ] && return 255; echo "scp connection reset, retry $n" >&2; sleep $((n*15)); done; }
+ssh() { local n=0 rc; while :; do command ssh -o ControlMaster=auto -o ControlPath=/tmp/amber-ssh-%C -o ControlPersist=180 -o ConnectTimeout=20 -o ServerAliveInterval=10 "$@"; rc=$?; [ $rc -ne 255 ] && return $rc; n=$((n+1)); [ $n -ge 5 ] && return 255; echo "ssh connection reset, retry $n" >&2; sleep $((n*15)); done; }
+scp() { local n=0 rc; while :; do command scp -o ControlMaster=auto -o ControlPath=/tmp/amber-ssh-%C -o ControlPersist=180 -o ConnectTimeout=20 "$@"; rc=$?; [ $rc -ne 255 ] && return $rc; n=$((n+1)); [ $n -ge 5 ] && return 255; echo "scp connection reset, retry $n" >&2; sleep $((n*15)); done; }
 D='~/bridge.raymondsbrowniii.com/amber'; TARGET=${TARGET:-_page.php}; case "$TARGET" in *[!A-Za-z0-9._/-]*|*..*|*config*|*secret*|*token*) echo bad target; exit 1;; esac; F="$D/$TARGET"; case "$TARGET" in engine/*) F="~/amber-engine/${TARGET#engine/}";; root/*) F="~/bridge.raymondsbrowniii.com/${TARGET#root/}";; esac
 ssh -o BatchMode=yes -o ConnectTimeout=15 $BR "test -f $F" || fail "$TARGET not found at bridge path"
 echo "found: $F ($(ssh $BR "wc -c < $F") bytes)"
