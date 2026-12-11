@@ -71,6 +71,11 @@ scp -q automation/member_tool.js $BR:$D/member-tool.js || fail "tool js upload"
 for W in lineup settings; do
   ssh $BR "f=$D/$W.php; if test -f \$f && ! grep -q frame-ancestors \$f; then cp \$f \$f.bak-frame-$TS; sed -i '0,/<?php/s//<?php header_remove(\"X-Frame-Options\"); header(\"Content-Security-Policy: frame-ancestors \x27self\x27 https:\/\/ambertheauthor.com https:\/\/www.ambertheauthor.com\");/' \$f; php -l \$f || cp \$f.bak-frame-$TS \$f; fi"
 done
+# daily Google Analytics digest (needs ~/amber-engine/ga-key.json, which Ray uploads himself; skipped quietly until then)
+scp -q automation/amber_ga_fetch.php $BR:/tmp/ga_fetch.php || fail "ga fetch upload"
+ssh $BR "cp /tmp/ga_fetch.php ~/amber-engine/ga_fetch.php && rm -f /tmp/ga_fetch.php && php -l ~/amber-engine/ga_fetch.php" || fail "ga fetch install"
+ssh $BR "(crontab -l 2>/dev/null | grep -v ga_fetch.php; echo '17 6 * * * php \$HOME/amber-engine/ga_fetch.php >> \$HOME/amber-engine/data/ga.log 2>&1') | crontab -" || fail "ga cron"
+echo "ga digest installed"
 echo "member home installed"
 AFTER=$(curl -s -o /dev/null -w '%{http_code}' "https://bridge.raymondsbrowniii.com/amber/answer.php")
 echo "page status before/after: $BEFORE / $AFTER"

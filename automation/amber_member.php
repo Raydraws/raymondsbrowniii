@@ -15,6 +15,30 @@ if ($who !== '') { $name = $who; }
 $plan = trim((string) ($m['plan'] ?? '')) ?: 'Daily Post Studio: all tools included';
 $note = trim((string) ($m['note'] ?? ''));
 $ac = is_array($m['account'] ?? null) ? $m['account'] : []; // optional: start, balance, invoices[{label,amount,due,url}], items[{label,value}]
+function mh_traffic(array $m): string { // "Your website this week", from the daily Google Analytics cache (amber_ga_fetch.php)
+    $prop = preg_replace('/\D/', '', (string) ($m['ga4_property'] ?? ''));
+    $f = dirname(__DIR__) . '/data/ga_' . $prop . '.json';
+    if ($prop === '' || !is_file($f)) { return ''; }
+    $g = json_decode((string) file_get_contents($f), true);
+    if (!is_array($g) || !isset($g['users'])) { return ''; }
+    $chg = function (int $a, int $b): string {
+        if ($b <= 0) { return $a > 0 ? 'new this week' : ''; }
+        $p = (int) round(($a - $b) / $b * 100);
+        return $p === 0 ? 'same as last week' : (abs($p) . '% ' . ($p > 0 ? 'more' : 'fewer') . ' than last week');
+    };
+    $list = function (string $title, array $rows): string {
+        if (!$rows) { return ''; }
+        $o = '<div><b>' . am_h($title) . '</b><ol>';
+        foreach ($rows as $r) { $o .= '<li>' . am_h((string) $r[0]) . ' <span>' . (int) $r[1] . '</span></li>'; }
+        return $o . '</ol></div>';
+    };
+    $dt = !empty($g['updated']) ? gmdate('M j', strtotime((string) $g['updated'])) : '';
+    $line = (int) $g['users'] === 0 ? 'No visitors recorded yet this week. New tracking takes a few days to show up.' : ((int) $g['users'] . ' people visited, and pages were viewed ' . (int) $g['views'] . ' times.');
+    $c = $chg((int) $g['users'], (int) ($g['users_prev'] ?? 0));
+    return '<div class="wk"><h2>Your website this week</h2><p class="wl">' . am_h($line) . ($c !== '' && (int) $g['users'] > 0 ? ' That is ' . am_h($c) . '.' : '') . '</p><div class="wg">'
+        . $list('Most visited pages', $g['pages'] ?? []) . $list('How people found you', $g['sources'] ?? []) . $list('What they used', $g['devices'] ?? [])
+        . '</div><p class="wn">Last 7 days' . ($dt !== '' ? ', updated ' . am_h($dt) : '') . '. Refreshes every morning.</p></div>';
+}
 function mh_account(string $plan, string $note, array $ac): string {
     $cell = function (string $label, string $html): string { return '<div><b>' . am_h($label) . '</b>' . $html . '</div>'; };
     $c = $cell('Your plan', '<p>' . am_h($plan) . '</p>' . ($note !== '' ? '<p>' . am_h($note) . '</p>' : ''));
@@ -160,7 +184,7 @@ $h = '<style>.mh h1,.mh h2,.nxt b{font-weight:800!important}.mh h1{margin:0 0 4p
    . '.mt .t{border:2px solid #0a6b34;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;background:#fff}.mt .t h2{margin:0;font-size:18px}.mt .t p{margin:0;flex:1}'
    . '.mb{display:inline-block;background:#0a6b34;color:#fff;font-weight:bold;text-decoration:none;border-radius:999px;padding:10px 18px;text-align:center}.mt .t.soon{opacity:.65}'
    . '.pl{display:grid;grid-template-columns:1fr;gap:14px}@media(min-width:700px){.pl{grid-template-columns:1fr 1fr}}.pl div{background:#f4fff4;border-radius:18px;padding:16px}.pl h2{margin:0 0 6px;font-size:18px}.dbrb{margin:26px 0 0}.dbrb .eye{display:block;font-weight:800;letter-spacing:.12em;font-size:13px;text-transform:uppercase;color:#ff3c00;margin:0 0 10px}.dg{display:grid;grid-template-columns:1fr;gap:14px}@media(min-width:900px){.dg{grid-template-columns:repeat(3,1fr)}}.dc{background:#fff;border:2px solid #1d1d1b;border-radius:14px 14px 14px 44px;padding:16px 16px 20px;display:flex;flex-direction:column;gap:6px}.dc h2{margin:0;font-size:18px}.dc h3{margin:0;font-size:16px;font-weight:800}.dc p{margin:0}.dc .lk{margin-top:6px;font-weight:700;color:#ff3c00}.dc .hd{margin-top:auto;font-size:13px}.dc .hd a{color:#555}.hid{margin:10px 0 0;font-size:14px}.hid a{color:#ff3c00;font-weight:700;margin-right:12px}.msg{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:22px 0 0;padding:18px;background:#fff;border:2px solid #ff3c00;border-radius:14px 14px 14px 44px}.msg b{flex:1 1 220px;font-size:18px}.ob{display:inline-block;background:#ff3c00;color:#fff!important;font-weight:800;text-decoration:none;border-radius:999px;padding:12px 22px}.pw{margin:22px 0 0;text-align:center;font-size:14px;color:#2d5a3a}.pw a{color:#1d1d1b;font-weight:800}.dbar{background:#1d1d1b;color:#fff;border-top:5px solid #ff3c00;border-radius:14px 14px 14px 44px;padding:12px 20px;margin:0 0 20px}.dsum{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none}.dsum::-webkit-details-marker{display:none}.dsum:focus-visible{outline:3px solid #ff3c00;outline-offset:4px}.dbrand{display:flex;align-items:center;gap:12px}.dbrand .hd{color:#fff;flex:none}.dstack{display:flex;flex-direction:column;font-weight:900;font-size:19px;line-height:1;letter-spacing:.08em}.dstack .o{color:#ff3c00}.dtoggle{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;color:#fff;white-space:nowrap}.dtoggle .chev{transition:transform .2s}.dbar[open] .dtoggle .chev{transform:rotate(180deg)}.dbar .to{display:none}.dbar[open] .to{display:inline}.dbar[open] .tc{display:none}.dbody{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px;padding-bottom:6px}@media(min-width:1000px){.dbody{grid-template-columns:1fr auto;align-items:center;gap:22px}}.dtag{font-size:12px;line-height:1.2;text-transform:uppercase;letter-spacing:.08em;color:#cfcfcb}.dtag b{display:block;color:#fff;font-size:13px}.dcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}.dcol{display:flex;flex-direction:column;gap:3px;border-left:2px solid #3a3a37;padding-left:12px}.dl{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#ff3c00}.dcol b{font-size:15px}.dt{font-size:13px;color:#e4e4e0}.dbar .lk{font-weight:800;color:#ff3c00;text-decoration:none}.dx{font-size:12px;color:#9d9d98!important}.dact{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.acct{background:#1f4d2e;color:#fff;border-radius:18px;padding:20px;margin:20px 0 0}.acct .ah{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.acct h2{margin:0;font-size:20px;color:#fff!important}.acct .ag{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}.acct .ag>div{background:rgba(255,255,255,.1);border-radius:12px;padding:12px 14px}.acct .ag b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.85;margin-bottom:4px}.acct .ag p{margin:0 0 4px;color:#fff}.acct .ag a{color:#fff;font-weight:700}
+.wk{background:#f4fff4;border:2px solid #0a6b34;border-radius:18px;padding:18px;margin:0 0 18px}.wk h2{margin:0 0 6px;font-size:20px}.wk .wl{margin:0 0 12px;font-size:17px}.wk .wg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.wk .wg>div{background:#fff;border-radius:14px;padding:12px 14px}.wk b{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#0a6b34}.wk ol{margin:6px 0 0;padding-left:20px}.wk li{margin:4px 0}.wk li span{float:right;font-weight:800;color:#0a6b34;margin-left:8px}.wk .wn{margin:10px 0 0;font-size:13px;color:#555}.acct{background:#1f4d2e;color:#fff;border-radius:18px;padding:20px;margin:20px 0 0}.acct .ah{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.acct h2{margin:0;font-size:20px;color:#fff!important}.acct .ag{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}.acct .ag>div{background:rgba(255,255,255,.1);border-radius:12px;padding:12px 14px}.acct .ag b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.85;margin-bottom:4px}.acct .ag p{margin:0 0 4px;color:#fff}.acct .ag a{color:#fff;font-weight:700}
 label.ob{cursor:pointer}.mrm{display:none;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;padding:16px}
 #mrm:checked~.mrm{display:flex}.mrm-bg{position:absolute;inset:0;background:rgba(0,0,0,.55);cursor:pointer}
 .mrm-box{position:relative;background:#fff;color:#1d1d1b;border-radius:18px 18px 18px 44px;border-top:6px solid #ff3c00;padding:22px;width:100%;max-width:460px;max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.4)}
@@ -176,6 +200,7 @@ label.ob{cursor:pointer}.mrm{display:none;position:fixed;inset:0;z-index:99999;a
    . '<div class="mt">';
 foreach ($tools as $t) { $h .= '<div class="t"><h2>' . mh_ico($tIco[$t[0]] ?? 'spark') . am_h($t[0]) . '</h2><p>' . am_h($t[1]) . '</p><a class="mb" href="' . am_h($t[2]) . '">' . am_h($t[3]) . '</a></div>'; }
 $h .= '<div class="t soon"><h2>' . mh_ico('spark') . 'Animate a post</h2><p>Bring a post to life with one tap. Coming soon.</p></div></div>'
+   . mh_traffic($m)
    . mh_account($plan, $note, $ac);
 $h .= '</div>';
 if (isset($_GET['frag'])) { // loaded inside the client's own site
