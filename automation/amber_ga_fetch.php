@@ -4,7 +4,6 @@
  *  (plus the 7 before, for the change), and saves a small cache the member home page shows.
  *  Needs a service-account key at ~/amber-engine/ga-key.json (kept on the server only, never in the repo). */
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
-require_once __DIR__ . '/web/_shell.php';
 $root = __DIR__;
 $of = $root . '/ga-oauth.json';   // preferred: Ray's own consent (client id, secret, refresh token)
 $keyf = $root . '/ga-key.json';  // or a service-account key
@@ -12,7 +11,7 @@ $oa = is_file($of) ? json_decode((string) file_get_contents($of), true) : null;
 $key = is_file($keyf) ? json_decode((string) file_get_contents($keyf), true) : null;
 $useOauth = is_array($oa) && !empty($oa['client_id']) && !empty($oa['client_secret']) && !empty($oa['refresh_token']);
 if (!$useOauth && (!is_array($key) || empty($key['private_key']) || empty($key['client_email']))) { fwrite(STDERR, "no Google credentials yet\n"); exit(0); }
-$pub = rtrim((string) am_cfg('public_dir'), '/');
+$pub = rtrim((string) getenv('HOME'), '/') . '/bridge.raymondsbrowniii.com/amber'; // client web folder (holds member.json)
 $m = is_file($pub . '/member.json') ? (json_decode((string) file_get_contents($pub . '/member.json'), true) ?: []) : [];
 $prop = preg_replace('/\D/', '', (string) ($m['ga4_property'] ?? ''));
 if ($prop === '') { fwrite(STDERR, "no ga4_property in member.json\n"); exit(0); }
