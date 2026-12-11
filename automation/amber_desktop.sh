@@ -76,6 +76,7 @@ scp -q automation/amber_ga_fetch.php $BR:/tmp/ga_fetch.php || fail "ga fetch upl
 ssh $BR "cp /tmp/ga_fetch.php ~/amber-engine/ga_fetch.php && rm -f /tmp/ga_fetch.php && php -l ~/amber-engine/ga_fetch.php" || fail "ga fetch install"
 ssh $BR "(crontab -l 2>/dev/null | grep -v ga_fetch.php; echo '17 6 * * * php \$HOME/amber-engine/ga_fetch.php >> \$HOME/amber-engine/data/ga.log 2>&1') | crontab -" || fail "ga cron"
 echo "ga digest installed"
+ssh $BR "php \$HOME/amber-engine/ga_fetch.php 2>&1 | tail -3" || true  # one test run now; prints why if it cannot fetch yet
 echo "member home installed"
 AFTER=$(curl -s -o /dev/null -w '%{http_code}' "https://bridge.raymondsbrowniii.com/amber/answer.php")
 echo "page status before/after: $BEFORE / $AFTER"
