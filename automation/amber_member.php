@@ -72,11 +72,13 @@ if (isset($_GET['embed'])) { // super-user helper: ready-to-paste Joomla snippet
 }
 $site = rtrim((string) ($m['site'] ?? ''), '/');
 if (!preg_match('#^https://[a-z0-9.-]+$#i', $site)) { $site = ''; }
+// tools open inside the client's own site (under their header, with a way back) when a tool page exists there
+$tp = $site . (string) ($m['tool_path'] ?? '/component/content/article/member-tool.html?catid=2') . '&tool=';
 $tools = [
     ['Answer a question', 'Bank a few answers. They post on days you are busy.', $site !== '' ? $site . '/daily-question.html?k=' . $kA : 'answer.php?k=' . $kA, 'Open'],
-    ['Add a resource shout-out', 'Feature a group you love on your homepage.', 'answer.php?k=' . $kA . '&only=res', 'Open'],
-    ['My line-up', 'See what posts next and reorder it.', 'lineup.php?k=' . $kL, 'Open'],
-    ['My settings', 'Times, tone and what goes out.', 'settings.php?k=' . $kS, 'Open'],
+    ['Add a resource shout-out', 'Feature a group you love on your homepage.', $site !== '' ? $tp . 'res&k=' . $kA : 'answer.php?k=' . $kA . '&only=res', 'Open'],
+    ['My line-up', 'See what posts next and reorder it.', $site !== '' ? $tp . 'lineup&k=' . $kL : 'lineup.php?k=' . $kL, 'Open'],
+    ['My settings', 'Times, tone and what goes out.', $site !== '' ? $tp . 'settings&k=' . $kS : 'settings.php?k=' . $kS, 'Open'],
 ];
 if ($site !== '') { $tools[] = ['My account', 'Change your name, email or password.', $site . '/index.php?option=com_users&view=profile&layout=edit', 'Open']; }
 foreach (array_slice((array) ($m['tools'] ?? []), 0, 4) as $x) {

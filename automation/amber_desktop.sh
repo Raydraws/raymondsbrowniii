@@ -66,6 +66,11 @@ scp -q automation/amber_message.php $BR:/tmp/amber_message.php || fail "message 
 ssh $BR "cp /tmp/amber_message.php $MM && rm -f /tmp/amber_message.php && printf '%s\\n' '<?php require __DIR__ . \"/_engine.php\"; require \$engine . \"/web/message.php\";' > $D/message.php" || fail "message install"
 if ! ssh $BR "php -l $MM && php -l $D/message.php"; then ssh $BR "rm -f $MM $D/message.php"; fail "message php check failed, removed"; fi
 scp -q automation/member_boot.js $BR:$D/member-boot.js || fail "boot js upload"
+scp -q automation/member_tool.js $BR:$D/member-tool.js || fail "tool js upload"
+# let the line-up and settings pages sit inside her site (answer.php already does); idempotent
+for W in lineup settings; do
+  ssh $BR "f=$D/$W.php; if test -f \$f && ! grep -q frame-ancestors \$f; then cp \$f \$f.bak-frame-$TS; sed -i '0,/<?php/s//<?php header_remove(\"X-Frame-Options\"); header(\"Content-Security-Policy: frame-ancestors \x27self\x27 https:\/\/ambertheauthor.com https:\/\/www.ambertheauthor.com\");/' \$f; php -l \$f || cp \$f.bak-frame-$TS \$f; fi"
+done
 echo "member home installed"
 AFTER=$(curl -s -o /dev/null -w '%{http_code}' "https://bridge.raymondsbrowniii.com/amber/answer.php")
 echo "page status before/after: $BEFORE / $AFTER"
