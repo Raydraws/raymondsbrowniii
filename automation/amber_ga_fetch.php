@@ -6,10 +6,12 @@
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require_once __DIR__ . '/web/_shell.php';
 $root = __DIR__;
-$keyf = $root . '/ga-key.json';
-if (!is_file($keyf)) { fwrite(STDERR, "no ga-key.json yet\n"); exit(0); }
-$key = json_decode((string) file_get_contents($keyf), true);
-if (!is_array($key) || empty($key['private_key']) || empty($key['client_email'])) { fwrite(STDERR, "bad key file\n"); exit(1); }
+$of = $root . '/ga-oauth.json';   // preferred: Ray's own consent (client id, secret, refresh token)
+$keyf = $root . '/ga-key.json';  // or a service-account key
+$oa = is_file($of) ? json_decode((string) file_get_contents($of), true) : null;
+$key = is_file($keyf) ? json_decode((string) file_get_contents($keyf), true) : null;
+$useOauth = is_array($oa) && !empty($oa['client_id']) && !empty($oa['client_secret']) && !empty($oa['refresh_token']);
+if (!$useOauth && (!is_array($key) || empty($key['private_key']) || empty($key['client_email']))) { fwrite(STDERR, "no Google credentials yet\n"); exit(0); }
 $pub = rtrim((string) am_cfg('public_dir'), '/');
 $m = is_file($pub . '/member.json') ? (json_decode((string) file_get_contents($pub . '/member.json'), true) ?: []) : [];
 $prop = preg_replace('/\D/', '', (string) ($m['ga4_property'] ?? ''));
@@ -22,11 +24,15 @@ function post(string $url, array $hdr, string $body): array {
     $r = curl_exec($c); $code = (int) curl_getinfo($c, CURLINFO_HTTP_CODE); curl_close($c);
     return [$code, json_decode((string) $r, true) ?: []];
 }
-$now = time();
-$jwt = b64u('{"alg":"RS256","typ":"JWT"}') . '.' . b64u(json_encode(['iss' => $key['client_email'], 'scope' => 'https://www.googleapis.com/auth/analytics.readonly', 'aud' => 'https://oauth2.googleapis.com/token', 'iat' => $now, 'exp' => $now + 3000]));
-if (!openssl_sign($jwt, $sig, $key['private_key'], OPENSSL_ALGO_SHA256)) { fwrite(STDERR, "sign failed\n"); exit(1); }
-[$c, $t] = post('https://oauth2.googleapis.com/token', ['Content-Type: application/x-www-form-urlencoded'], http_build_query(['grant_type' => 'urn:ietf:params:oauth:grant-type:jwt-bearer', 'assertion' => $jwt . '.' . b64u($sig)]));
-if ($c !== 200 || empty($t['access_token'])) { fwrite(STDERR, "token error $c\n"); exit(1); }
+if ($useOauth) {
+    [$c, $t] = post('https://oauth2.googleapis.com/token', ['Content-Type: application/x-www-form-urlencoded'], http_build_query(['grant_type' => 'refresh_token', 'client_id' => $oa['client_id'], 'client_secret' => $oa['client_secret'], 'refresh_token' => $oa['refresh_token']]));
+} else {
+    $now = time();
+    $jwt = b64u('{"alg":"RS256","typ":"JWT"}') . '.' . b64u(json_encode(['iss' => $key['client_email'], 'scope' => 'https://www.googleapis.com/auth/analytics.readonly', 'aud' => 'https://oauth2.googleapis.com/token', 'iat' => $now, 'exp' => $now + 3000]));
+    if (!openssl_sign($jwt, $sig, $key['private_key'], OPENSSL_ALGO_SHA256)) { fwrite(STDERR, "sign failed\n"); exit(1); }
+    [$c, $t] = post('https://oauth2.googleapis.com/token', ['Content-Type: application/x-www-form-urlencoded'], http_build_query(['grant_type' => 'urn:ietf:params:oauth:grant-type:jwt-bearer', 'assertion' => $jwt . '.' . b64u($sig)]));
+}
+if ($c !== 200 || empty($t['access_token'])) { fwrite(STDERR, "token error $c " . substr((string) ($t['error'] ?? ''), 0, 60) . "\n"); exit(1); }
 $auth = ['Authorization: Bearer ' . $t['access_token'], 'Content-Type: application/json'];
 $run = function (array $body) use ($prop, $auth): ?array {
     [$c, $r] = post("https://analyticsdata.googleapis.com/v1beta/properties/$prop:runReport", $auth, json_encode($body));
