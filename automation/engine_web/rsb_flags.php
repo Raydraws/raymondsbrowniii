@@ -58,10 +58,16 @@ function rf_features(): ?array {
     }
     if (!$cur) { return $memo = null; } // never had a good list: show everything rather than lock a client out
     $out = [];
-    foreach ($cur['features'] as $k => $f) { $out[(string) $k] = !empty($f['on']); }
+    $GLOBALS['rf_settings'] = [];
+    foreach ($cur['features'] as $k => $f) { $out[(string) $k] = !empty($f['on']); $GLOBALS['rf_settings'][(string) $k] = is_array($f['settings'] ?? null) ? $f['settings'] : []; }
     return $memo = $out;
 }
 /** Is this feature on? Unknown feature or gating off = on. */
 function rf_on(?array $ff, string $feature): bool {
     return $ff === null || !array_key_exists($feature, $ff) || $ff[$feature];
+}
+/** A feature's settings from the Desk's gear (empty array when gating is off or nothing is set). Never holds secrets. */
+function rf_settings(string $feature): array {
+    rf_features();
+    return (array) ($GLOBALS['rf_settings'][$feature] ?? []);
 }
