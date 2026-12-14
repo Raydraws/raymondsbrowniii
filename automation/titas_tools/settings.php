@@ -1,0 +1,1 @@
+<?php header_remove("X-Frame-Options"); header("Content-Security-Policy: frame-ancestors 'self' https://titastreats.com https://www.titastreats.com"); require __DIR__ . '/_engine.php'; require AM_ENGINE . '/web/settings.php';

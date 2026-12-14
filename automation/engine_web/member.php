@@ -132,7 +132,7 @@ $site = rtrim((string) ($m['site'] ?? ''), '/');
 if (!preg_match('#^https://[a-z0-9.-]+$#i', $site)) { $site = ''; }
 // tools open inside the client's own site (under their header, with a way back) when a tool page exists there
 $tp = $site . (string) ($m['tool_path'] ?? '/component/content/article/member-tool.html?catid=2') . '&tool=';
-$jobs = am_cfg('jobs'); $hasPost = (!is_array($jobs) || in_array('post', $jobs, true)) && rf_on($ff, 'social_engine'); // a client without daily posts gets a member home without the posting tools
+$jobs = am_cfg('jobs'); $hasPost = ($ff !== null) ? rf_on($ff, 'social_engine') : (!is_array($jobs) || in_array('post', $jobs, true)); // a client without daily posts gets a member home without the posting tools
 $off = array_map('strval', (array) ($m['tools_off'] ?? [])); if (!rf_on($ff, 'shout_out')) { $off[] = 'shoutout'; } // per-client switches in member.json, e.g. ["shoutout","animate"]
 $tools = [];
 if ($hasPost) {
