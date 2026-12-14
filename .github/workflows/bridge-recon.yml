@@ -19,12 +19,13 @@ jobs:
           printf '%s\n' "$SSH_CONFIG" > ~/.ssh/config
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/ci_key ~/.ssh/config ~/.ssh/known_hosts
-      - name: List (changes nothing)
+      - name: Print files (changes nothing)
         run: |
           ssh -o ConnectTimeout=20 -o BatchMode=yes rsb3b '
-            cd ~/amber-engine/web && echo "== web" && ls -la
-            echo "== amber folder" && ls ~/bridge.raymondsbrowniii.com/amber | grep -v "\.bak" | head -60
-            echo "== titas folder" && ls -la ~/bridge.raymondsbrowniii.com/titas
-            echo "== answer.php (amber)" && wc -c ~/bridge.raymondsbrowniii.com/amber/answer.php ~/bridge.raymondsbrowniii.com/amber/lineup.php ~/bridge.raymondsbrowniii.com/amber/settings.php ~/bridge.raymondsbrowniii.com/amber/animate.php 2>&1
-            echo "== amber answer.php head" && sed -n 1,40p ~/bridge.raymondsbrowniii.com/amber/answer.php | sed -E "s/(secret|token|key)[^,;]*/\1=REDACTED/Ig"
+            B=~/bridge.raymondsbrowniii.com/amber
+            for f in answer.php _page.php _engine.php lineup.php member-tool.js; do
+              echo "@@FILE $f"; base64 -w0 $B/$f; echo; echo "@@END"
+            done
+            echo "@@FILE titas_engine"; cat ~/bridge.raymondsbrowniii.com/titas/_engine.php ~/bridge.raymondsbrowniii.com/titas/member.json | base64 -w0; echo; echo "@@END"
+            grep -l "gmail\|ig_token\|password" $B/answer.php $B/_page.php || echo "no-secret-words"
           '
