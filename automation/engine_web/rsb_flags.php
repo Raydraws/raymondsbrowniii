@@ -3,8 +3,8 @@
  *  Needs three keys in <client folder>/flags.php: flags_url, flags_site, flags_secret.
  *  If any is missing, gating is OFF and every feature shows, exactly as before (this protects grandfathered clients).
  *  Last good list is kept; a list that is unsigned, for another site, or older than the cached one is ignored. */
-const RF_TTL = 900;   // seconds between pulls
-const RF_RETRY = 120; // seconds to wait after a failed pull
+const RF_TTL = 60;    // seconds between pulls (one small request at most per minute per client)
+const RF_RETRY = 30;  // seconds to wait after a failed pull
 
 function rf_canon(array $p): string {
     unset($p['sig']);
