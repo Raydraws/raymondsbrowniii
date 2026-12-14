@@ -2,15 +2,12 @@
 /** Member home: the page a client lands on after logging in to their site. Same page for every client.
  *  Optional per-client file public_dir/member.json: {"name","plan","note","help_email","tools":[{"title","text","url","button"}]}. */
 require_once __DIR__ . '/_shell.php';
-require_once __DIR__ . '/rsb_flags.php';
 $GLOBALS['am_no_side'] = true;
 $k = (string) ($_REQUEST['k'] ?? '');
 if (!hash_equals(am_sig('member'), $k) && !hash_equals(am_sig('answer-page'), $k)) { http_response_code(403); am_shell('Not available', '<h1>This page is not available</h1>'); exit; }
 $pub = rtrim((string) am_cfg('public_dir'), '/');
 $mf = $pub . '/member.json';
 $m = is_file($mf) ? (json_decode((string) file_get_contents($mf), true) ?: []) : [];
-$ff = rf_features(); // feature switches from the Studio Desk; null = not configured, show everything
-if (!rf_on($ff, 'member_home')) { http_response_code(403); am_shell('Not available', '<h1>This page is not available</h1><p>Please contact the studio.</p>'); exit; }
 $name = trim((string) ($m['name'] ?? '')) ?: 'there';
 $who = trim((string) preg_replace('/[^\p{L}\p{M}\' -]/u', '', (string) ($_GET['n'] ?? ''))); // first name of whoever is logged in on the client site
 $who = mb_substr(preg_split('/\s+/', $who)[0] ?? '', 0, 30);
@@ -113,8 +110,6 @@ foreach (array_slice((array) ($m['tools'] ?? []), 0, 4) as $x) {
         $tools[] = [(string) $x['title'], (string) ($x['text'] ?? ''), (string) $x['url'], (string) ($x['button'] ?? 'Open')];
     }
 }
-$toolFlag = ['Answer a question' => 'social_engine', 'My settings' => 'social_engine', 'Add a resource shout-out' => 'shout_out', 'My line-up' => 'lineup'];
-$tools = array_values(array_filter($tools, function ($t) use ($ff, $toolFlag) { return !isset($toolFlag[$t[0]]) || rf_on($ff, $toolFlag[$t[0]]); }));
 // owner switches: hide or show a Design by Ray Brown section (needs the page key; sends the owner back to their site)
 $base0 = 'https://bridge.raymondsbrowniii.com/' . trim(dirname($_SERVER['SCRIPT_NAME'] ?? '/amber/member.php'), '/') . '/';
 $secs = ['updates' => 'Updates', 'deals' => 'Member deals', 'events' => 'Events'];
@@ -175,7 +170,7 @@ foreach ($secs as $sk => $label) {
         . (($r['url'] !== '' && $r['button'] !== '') ? '<a class="lk" href="' . am_h($r['url']) . '" target="_blank" rel="noopener">' . am_h($r['button']) . ' &rarr;</a>' : '')
         . '<a class="dx" href="' . am_h($self . '&toggle=' . $sk) . '">Hide</a></div>';
 }
-$bar .= '</div><div class="dact">' . (!rf_on($ff, 'message_ray') ? '' : '<input type="checkbox" id="mrm" hidden><label class="ob" for="mrm">Message Ray</label><div class="mrm"><label class="mrm-bg" for="mrm"></label><div class="mrm-box"><label class="mrm-x" for="mrm">&times;</label><h2>Message Ray</h2><p>Questions or something to change? Send it here and I will write back.</p><form method="post" action="' . am_h($base0 . 'message.php') . '" target="mrm-f"><input type="hidden" name="k" value="' . am_h($k) . '"><label class="f">Your name</label><input type="text" name="name" maxlength="60" value="' . am_h($who) . '" required><label class="f">Your email (so I can reply)</label><input type="email" name="email" maxlength="120" required><label class="f">Message</label><textarea name="message" maxlength="3000" required></textarea><input class="hp" type="text" name="website" tabindex="-1" autocomplete="off"><button class="ob" type="submit">Send message</button></form><iframe name="mrm-f" title="Send status"></iframe></div></div>') . '</div>';
+$bar .= '</div><div class="dact"><input type="checkbox" id="mrm" hidden><label class="ob" for="mrm">Message Ray</label><div class="mrm"><label class="mrm-bg" for="mrm"></label><div class="mrm-box"><label class="mrm-x" for="mrm">&times;</label><h2>Message Ray</h2><p>Questions or something to change? Send it here and I will write back.</p><form method="post" action="' . am_h($base0 . 'message.php') . '" target="mrm-f"><input type="hidden" name="k" value="' . am_h($k) . '"><label class="f">Your name</label><input type="text" name="name" maxlength="60" value="' . am_h($who) . '" required><label class="f">Your email (so I can reply)</label><input type="email" name="email" maxlength="120" required><label class="f">Message</label><textarea name="message" maxlength="3000" required></textarea><input class="hp" type="text" name="website" tabindex="-1" autocomplete="off"><button class="ob" type="submit">Send message</button></form><iframe name="mrm-f" title="Send status"></iframe></div></div></div>';
 if ($hide) {
     $bar .= '<p class="hid">Hidden: ';
     foreach ($hide as $sk) { $bar .= '<a href="' . am_h($self . '&toggle=' . $sk) . '">Show ' . am_h(strtolower($secs[$sk])) . '</a>'; }
@@ -205,7 +200,7 @@ label.ob{cursor:pointer}.mrm{display:none;position:fixed;inset:0;z-index:99999;a
    . '<div class="mt">';
 foreach ($tools as $t) { $h .= '<div class="t"><h2>' . mh_ico($tIco[$t[0]] ?? 'spark') . am_h($t[0]) . '</h2><p>' . am_h($t[1]) . '</p><a class="mb" href="' . am_h($t[2]) . '">' . am_h($t[3]) . '</a></div>'; }
 $h .= '<div class="t soon"><h2>' . mh_ico('spark') . 'Animate a post</h2><p>Bring a post to life with one tap. Coming soon.</p></div></div>'
-   . (rf_on($ff, 'analytics') ? mh_traffic($m) : '')
+   . mh_traffic($m)
    . mh_account($plan, $note, $ac);
 $h .= '</div>';
 if (isset($_GET['frag'])) { // loaded inside the client's own site

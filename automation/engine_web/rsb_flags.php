@@ -1,6 +1,6 @@
 <?php
 /** Feature switches, client-site side. Pulls this site's signed on/off list from the Studio Desk and caches it.
- *  Needs three keys in the member app's config (am_cfg): flags_url, flags_site, flags_secret.
+ *  Needs three keys in <client folder>/flags.php: flags_url, flags_site, flags_secret.
  *  If any is missing, gating is OFF and every feature shows, exactly as before (this protects grandfathered clients).
  *  Last good list is kept; a list that is unsigned, for another site, or older than the cached one is ignored. */
 const RF_TTL = 900;   // seconds between pulls
@@ -27,12 +27,15 @@ function rf_read(string $f, int $site, string $secret): ?array {
 function rf_features(): ?array {
     static $memo = false;
     if ($memo !== false) { return $memo; }
-    $get = function_exists('am_cfg') ? 'am_cfg' : null;
-    $url = $get ? trim((string) $get('flags_url')) : '';
-    $site = $get ? (int) $get('flags_site') : 0;
-    $secret = $get ? (string) $get('flags_secret') : '';
+    // keys live in <client folder>/flags.php (returns an array), so the client's config.php is never touched; am_cfg is the fallback
+    $c = (defined('AM_CLIENT_DIR') && is_file(AM_CLIENT_DIR . '/flags.php')) ? (array) (require AM_CLIENT_DIR . '/flags.php') : [];
+    $get = function (string $k) use ($c) { return $c[$k] ?? (function_exists('am_cfg') ? am_cfg($k) : null); };
+    $url = trim((string) $get('flags_url'));
+    $site = (int) $get('flags_site');
+    $secret = (string) $get('flags_secret');
     if ($url === '' || $site <= 0 || strlen($secret) < 32) { return $memo = null; }
-    $dir = dirname(__DIR__) . '/data';
+    $dir = (defined('AM_CLIENT_DIR') ? AM_CLIENT_DIR : dirname(__DIR__)) . '/data';
+    if (!is_dir($dir)) { @mkdir($dir, 0755, true); }
     $cache = $dir . '/flags_' . $site . '.json';
     $try = $dir . '/flags_' . $site . '.try';
     $cur = rf_read($cache, $site, $secret);
