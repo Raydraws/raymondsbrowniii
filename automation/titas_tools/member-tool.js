@@ -20,6 +20,9 @@
   f.title = pages[tool][1];
   f.style.cssText = "width:100%;border:0;display:block;background:transparent;border-radius:0;height:" + (window.innerWidth >= 992 ? 1300 : 1700) + "px";
   box.appendChild(f);
+  window.addEventListener("message", function (e) { // the tool tells us how tall it is, so there is no scrollbar inside the page
+    if (e.origin === "https://bridge.raymondsbrowniii.com" && e.source === f.contentWindow && e.data && e.data.tHeight) { f.style.height = Math.max(400, Math.min(6000, +e.data.tHeight)) + "px"; }
+  });
   if (window.innerWidth < 860) { // wide screens have "Member home" in the tool's right panel; phones have no panel, so keep the way back here
     var bt = document.createElement("div");
     bt.style.cssText = "margin:16px;text-align:center";

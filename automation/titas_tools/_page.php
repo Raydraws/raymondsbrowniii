@@ -250,5 +250,6 @@ img.post{max-width:480px}
 <script>
 (function(){var t=document.getElementById("t"),c=document.getElementById("cnt");if(!t||!c)return;
 function u(){c.textContent=t.value.length+" / 400";}t.addEventListener("input",u);u();})();
+(function(){function h(){try{parent.postMessage({tHeight:Math.ceil(document.documentElement.scrollHeight)},"https://titastreats.com");}catch(e){}}window.addEventListener("load",h);window.addEventListener("resize",h);document.addEventListener("toggle",function(){setTimeout(h,50);},true);document.addEventListener("click",function(){setTimeout(h,120);});setInterval(h,1500);})();
 </script></body></html>';
 }

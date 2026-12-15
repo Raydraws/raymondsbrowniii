@@ -98,7 +98,7 @@ foreach ($days as $i => $d) {
     }
     $body .= '<button type="button" class="alt add" data-add>+ Add another special</button>';
     $body .= '<div class="lk"><input class="f" name="l[' . am_h($d) . '][title]" maxlength="40" placeholder="Link title (optional)" value="' . am_h($m['link_title']) . '" aria-label="Link title">'
-        . '<input class="f" name="l[' . am_h($d) . '][url]" maxlength="200" placeholder="Link, like a menu PDF (optional)" value="' . am_h($m['link_url']) . '" aria-label="Link address"></div>'
+        . '<input class="f" name="l[' . am_h($d) . '][url]" maxlength="200" placeholder="Link, like a menu PDF" value="' . am_h($m['link_url']) . '" aria-label="Link address"></div>'
         . '<button type="button" class="alt" data-gfx>Download this day\'s graphic</button></details>';
 }
 $body .= '<div class="row"><button class="go" name="do" value="save">Save the week</button><button class="alt" name="do" value="copy" formnovalidate>Copy last week into empty days</button></div></form>';
