@@ -6,7 +6,7 @@
   var p = new URLSearchParams(location.search);
   var tool = p.get("tool") || "";
   var k = p.get("k") || "";
-  var pages = { lineup: ["lineup.php", "My line-up"], settings: ["settings.php", "Post ending settings"], res: ["answer.php", "Add a resource shout-out"], animate: ["animate.php", "Animate a post"] };
+  var pages = { specials: ["specials.php", "Daily upcoming specials"], lineup: ["lineup.php", "My line-up"], settings: ["settings.php", "Post ending settings"], res: ["answer.php", "Add a resource shout-out"], animate: ["animate.php", "Animate a post"] };
   var home = box.getAttribute("data-home") || "/";
   var back = '<a href="' + home.replace(/"/g, "") + '" style="display:inline-flex;align-items:center;gap:6px;background:#1e3550;color:#fff;text-decoration:none;font:700 15px system-ui,sans-serif;border-radius:999px;padding:10px 18px">&larr; Back to your member home</a>';
   if (!pages[tool] || !/^[a-f0-9]{32}$/.test(k)) {

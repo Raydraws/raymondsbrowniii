@@ -89,6 +89,13 @@ function rf_apply_starter(): void {
     } catch (Throwable $e) { /* leave it for the next visit */ }
 }
 
+/** Industry wording: what the main daily tool is called. Restaurants enter daily specials instead of answering questions. */
+function rf_vocab(): array {
+    $st = (string) (rf_settings('social_engine')['starter'] ?? '');
+    if ($st === 'restaurant') { return ['specials' => true, 'label' => 'What are the daily upcoming specials?', 'desc' => 'Enter up to 4 specials a day, up to 7 days ahead.']; }
+    return ['specials' => false, 'label' => 'Answer a question', 'desc' => 'Bank a few answers. They post on days you are busy.'];
+}
+
 /** Side-card text for the question page: industry defaults by starter set, each part overridable from the Desk's gear. Never holds secrets. */
 function rf_cards(): array {
     $st = (string) (rf_settings('social_engine')['starter'] ?? '');

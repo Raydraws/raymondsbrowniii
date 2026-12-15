@@ -80,7 +80,7 @@ function am_side(): string {
         }
     }
     $h = '<aside class="side"><div class="sidecard"><h2>Jump to</h2>' . $back
-        . '<a class="sbtn" href="answer.php' . $q . '">Answer a question</a>'
+        . (rf_vocab()['specials'] ? '<a class="sbtn" href="specials.php' . $q . '">Daily upcoming specials</a>' : '<a class="sbtn" href="answer.php' . $q . '">Answer a question</a>')
         . (am_flag('shout_out') ? '<a class="sbtn" href="answer.php' . $q . '&amp;only=res">Add a resource shout-out</a>' : '')
         . ($kL !== '' && am_flag('lineup') ? '<a class="sbtn" href="lineup.php?k=' . $kL . '">See and reorder my line-up</a>' : '')
         . ($kS !== '' && am_flag('social_engine') ? '<a class="sbtn" href="settings.php?k=' . $kS . '">Post ending settings</a>' : '') . '</div>'

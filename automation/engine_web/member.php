@@ -137,7 +137,9 @@ $jobs = am_cfg('jobs'); $hasPost = ($ff !== null) ? rf_on($ff, 'social_engine') 
 $off = array_map('strval', (array) ($m['tools_off'] ?? [])); if (!rf_on($ff, 'shout_out')) { $off[] = 'shoutout'; } // per-client switches in member.json, e.g. ["shoutout","animate"]
 $tools = [];
 if ($hasPost) {
-    $tools[] = ['Answer a question', 'Bank a few answers. They post on days you are busy.', $site !== '' ? $site . $qp . (strpos($qp, '?') === false ? '?' : '&') . 'k=' . $kA : 'answer.php?k=' . $kA, 'Open'];
+    $vo = rf_vocab();
+    if ($vo['specials']) { $tools[] = [$vo['label'], $vo['desc'], $site !== '' ? $tp . 'specials&k=' . $kA : 'specials.php?k=' . $kA, 'Open']; }
+    else $tools[] = ['Answer a question', 'Bank a few answers. They post on days you are busy.', $site !== '' ? $site . $qp . (strpos($qp, '?') === false ? '?' : '&') . 'k=' . $kA : 'answer.php?k=' . $kA, 'Open'];
     if (!in_array('shoutout', $off, true)) { $tools[] = ['Add a resource shout-out', 'Feature a group you love on your homepage.', $site !== '' ? $tp . 'res&k=' . $kA : 'answer.php?k=' . $kA . '&only=res', 'Open']; }
     $tools[] = ['My line-up', 'See what posts next and reorder it.', $site !== '' ? $tp . 'lineup&k=' . $kL : 'lineup.php?k=' . $kL, 'Open'];
     $tools[] = ['Post ending settings', 'Times, tone and what goes out.', $site !== '' ? $tp . 'settings&k=' . $kS : 'settings.php?k=' . $kS, 'Open'];
@@ -229,7 +231,7 @@ if ($hide) {
     $bar .= '</p>';
 }
 $bar .= '</div></details>';
-$tIco = ['Answer a question' => 'chat', 'Add a resource shout-out' => 'heart', 'My line-up' => 'list', 'Post ending settings' => 'sliders', 'Animate a post' => 'spark', 'My account' => 'user'];
+$tIco = ['Answer a question' => 'chat', 'What are the daily upcoming specials?' => 'chat', 'Add a resource shout-out' => 'heart', 'My line-up' => 'list', 'Post ending settings' => 'sliders', 'Animate a post' => 'spark', 'My account' => 'user'];
 $h = '<style>.mh h1,.mh h2,.nxt b{font-weight:800!important}.mh h1{margin:0 0 4px}.mh .sub{margin:0 0 18px;color:#2d5a3a}.mstats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 18px}.mstats div{background:#0a6b34;color:#fff;border-radius:18px;padding:14px;text-align:center}.mstats b{display:block;font-size:34px;line-height:1.1}.mstats span{font-size:14px}'
    . '.nxt{background:#f4fff4;border:2px solid #0a6b34;border-radius:18px;padding:14px 16px;margin:0 0 18px}.nxt b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#0a6b34}'
    . '.mt{display:grid;grid-template-columns:1fr;gap:14px;margin:0 0 18px}@media(min-width:700px){.mt{grid-template-columns:repeat(2,1fr)}}@media(min-width:1000px){.mt{grid-template-columns:repeat(4,1fr)}}'

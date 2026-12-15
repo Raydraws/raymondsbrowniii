@@ -3,7 +3,7 @@
 # MODE=inspect lists what would change; MODE=apply backs up, uploads, lints, rolls back on failure.
 set -e
 D="${TOOLS_DIR:-automation/titas_tools}"; MODE="${MODE:-inspect}"; R='~/bridge.raymondsbrowniii.com/titas'
-F="answer.php _page.php lineup.php settings.php animate.php member-tool.js"
+F="answer.php _page.php lineup.php settings.php animate.php specials.php member-tool.js"
 SSH(){ ssh -o ConnectTimeout=20 -o ServerAliveInterval=10 -o BatchMode=yes rsb3b "$@"; }
 retry(){ local n=0; until "$@"; do n=$((n+1)); [ "$n" -ge 6 ] && return 1; echo "  (retry $n)"; sleep $((n*15)); done; }
 T=$(date +%Y%m%d-%H%M%S)
@@ -14,7 +14,7 @@ if [ "$MODE" != apply ]; then
 fi
 retry SSH "mkdir -p ~/_engine-backup/titas-$T && cd $R && for f in $F; do [ -f \$f ] && cp -a \$f ~/_engine-backup/titas-$T/ || true; done; echo backup: ~/_engine-backup/titas-$T"
 for f in $F; do retry scp -q -o ConnectTimeout=20 "$D/$f" "rsb3b:bridge.raymondsbrowniii.com/titas/$f.new"; done
-retry SSH "cd $R && for f in answer.php _page.php lineup.php settings.php animate.php; do php -l \$f.new >/dev/null || exit 1; done" || { retry SSH "cd $R && rm -f *.new"; echo "Lint failed; nothing changed."; exit 1; }
+retry SSH "cd $R && for f in answer.php _page.php lineup.php settings.php animate.php specials.php; do php -l \$f.new >/dev/null || exit 1; done" || { retry SSH "cd $R && rm -f *.new"; echo "Lint failed; nothing changed."; exit 1; }
 retry SSH "cd $R && for f in $F; do mv \$f.new \$f; done; chmod 644 $F; ls -la $F"
 sleep 30 # DreamHost throttles quick repeat ssh logins
 # point her tile links at the article addresses that work on her site (adds two keys to member.json; backed up above; safe to repeat)
