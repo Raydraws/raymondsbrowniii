@@ -131,12 +131,13 @@ if (isset($_GET['embed'])) { // super-user helper: ready-to-paste Joomla snippet
 $site = rtrim((string) ($m['site'] ?? ''), '/');
 if (!preg_match('#^https://[a-z0-9.-]+$#i', $site)) { $site = ''; }
 // tools open inside the client's own site (under their header, with a way back) when a tool page exists there
+$qp = (string) ($m['question_path'] ?? '/daily-question.html');
 $tp = $site . (string) ($m['tool_path'] ?? '/component/content/article/member-tool.html?catid=2') . '&tool=';
 $jobs = am_cfg('jobs'); $hasPost = ($ff !== null) ? rf_on($ff, 'social_engine') : (!is_array($jobs) || in_array('post', $jobs, true)); // a client without daily posts gets a member home without the posting tools
 $off = array_map('strval', (array) ($m['tools_off'] ?? [])); if (!rf_on($ff, 'shout_out')) { $off[] = 'shoutout'; } // per-client switches in member.json, e.g. ["shoutout","animate"]
 $tools = [];
 if ($hasPost) {
-    $tools[] = ['Answer a question', 'Bank a few answers. They post on days you are busy.', $site !== '' ? $site . '/daily-question.html?k=' . $kA : 'answer.php?k=' . $kA, 'Open'];
+    $tools[] = ['Answer a question', 'Bank a few answers. They post on days you are busy.', $site !== '' ? $site . $qp . (strpos($qp, '?') === false ? '?' : '&') . 'k=' . $kA : 'answer.php?k=' . $kA, 'Open'];
     if (!in_array('shoutout', $off, true)) { $tools[] = ['Add a resource shout-out', 'Feature a group you love on your homepage.', $site !== '' ? $tp . 'res&k=' . $kA : 'answer.php?k=' . $kA . '&only=res', 'Open']; }
     $tools[] = ['My line-up', 'See what posts next and reorder it.', $site !== '' ? $tp . 'lineup&k=' . $kL : 'lineup.php?k=' . $kL, 'Open'];
     $tools[] = ['Post ending settings', 'Times, tone and what goes out.', $site !== '' ? $tp . 'settings&k=' . $kS : 'settings.php?k=' . $kS, 'Open'];

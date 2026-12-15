@@ -16,4 +16,6 @@ retry SSH "mkdir -p ~/_engine-backup/titas-$T && cd $R && for f in $F; do [ -f \
 for f in $F; do retry scp -q -o ConnectTimeout=20 "$D/$f" "rsb3b:bridge.raymondsbrowniii.com/titas/$f.new"; done
 retry SSH "cd $R && for f in answer.php _page.php lineup.php settings.php animate.php; do php -l \$f.new >/dev/null || exit 1; done" || { retry SSH "cd $R && rm -f *.new"; echo "Lint failed; nothing changed."; exit 1; }
 retry SSH "cd $R && for f in $F; do mv \$f.new \$f; done; chmod 644 $F; ls -la $F"
+# point her tile links at the article addresses that work on her site (adds two keys to member.json; backed up above; safe to repeat)
+retry SSH "cd $R && cp -a member.json ~/_engine-backup/titas-$T/ && php -r '\$f=\"member.json\"; \$j=json_decode(file_get_contents(\$f),true); \$j[\"tool_path\"]=\"/component/content/article/member-tool?catid=2\"; \$j[\"question_path\"]=\"/component/content/article/daily-question?catid=2\"; file_put_contents(\$f.\".new\", json_encode(\$j, JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE)) && rename(\$f.\".new\",\$f);' && php -r 'var_dump(json_decode(file_get_contents(\"member.json\"),true)[\"question_path\"]);'"
 echo "DONE: Tita's tool files are in place (not linked from her site yet)."
