@@ -88,3 +88,31 @@ function rf_apply_starter(): void {
         studio_coll_apply($dir, $slug, true);
     } catch (Throwable $e) { /* leave it for the next visit */ }
 }
+
+/** Side-card text for the question page: industry defaults by starter set, each part overridable from the Desk's gear. Never holds secrets. */
+function rf_cards(): array {
+    $st = (string) (rf_settings('social_engine')['starter'] ?? '');
+    $d = [
+        'restaurant' => ['tip' => 'Post your special while it is fresh: answer one question each morning and let the engine do the rest.',
+            'promo' => ['Need a menu or holiday graphic?', 'Design by Ray Brown can design seasonal menus, gift-box labels and promo graphics for you.', 'Ask about graphics']],
+        'service-business' => ['tip' => 'A before-and-after or a happy customer makes the best post. Answer one question a day.',
+            'promo' => ['Want a booking or quote page?', 'Design by Ray Brown can add a simple page so customers can ask for a quote in one tap.', 'Ask about a page']],
+        'artist-musician' => ['tip' => 'Share the story behind a piece or a track. One answer becomes a post.',
+            'promo' => ['Releasing something new?', 'Design by Ray Brown can put together release graphics, a landing page and a posting plan.', 'Ask about a release kit']],
+        'author-personal-brand' => ['tip' => 'Busy week? Answer a few extra questions now. They wait in the kitty and post on days you are busy.',
+            'promo' => ['Planning a book launch?', 'Design by Ray Brown can put together a launch kit for you: graphics, a landing page and a posting plan, ready to share.', 'Ask about a launch kit']],
+    ];
+    $x = $d[$st] ?? ['tip' => 'Busy week? Answer a few extra questions now. They wait in the kitty and post on days you are busy.',
+        'promo' => ['Need fresh graphics or a new page?', 'Design by Ray Brown can help with graphics, pages and a posting plan, ready to share.', 'Ask about it']];
+    $o = rf_settings('social_engine');
+    $url = (string) ($o['promo_url'] ?? '');
+    return [
+        'tip' => trim((string) ($o['tip_text'] ?? '')) !== '' ? (string) $o['tip_text'] : $x['tip'],
+        'promo' => [
+            trim((string) ($o['promo_title'] ?? '')) !== '' ? (string) $o['promo_title'] : $x['promo'][0],
+            trim((string) ($o['promo_text'] ?? '')) !== '' ? (string) $o['promo_text'] : $x['promo'][1],
+            trim((string) ($o['promo_button'] ?? '')) !== '' ? (string) $o['promo_button'] : $x['promo'][2],
+            preg_match('#^https://#i', $url) ? $url : 'https://designbyraybrown.com',
+        ],
+    ];
+}

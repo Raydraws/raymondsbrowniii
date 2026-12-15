@@ -51,6 +51,7 @@ function am_progress(): string {
         . '<div><b>' . (int) $st['streak'] . '</b><span>day streak</span></div></div>';
 }
 
+function am_flag(string $f): bool { return function_exists('rf_features') ? rf_on(rf_features(), $f) : true; }
 function am_side(): string {
     $k = am_side_key();
     if ($k === '') { return ''; }
@@ -59,9 +60,10 @@ function am_side(): string {
     $kL = function_exists('am_sig') ? am_sig('lineup') : '';
     $cards = [
         ['kind' => 'promo', 'title' => 'From Design by Ray Brown', 'text' => 'Websites, graphics and daily-post tools, built for people who would rather be doing what they love.', 'button' => 'See what else we can do', 'url' => 'https://designbyraybrown.com'],
-        ['kind' => 'tip', 'title' => 'Tip', 'text' => 'Busy week? Answer a few extra questions now. They wait in the kitty and post on days you are busy.', 'button' => '', 'url' => ''],
-        ['kind' => 'tip', 'title' => 'Tip', 'text' => 'Add a resource shout-out to feature a group you love on your homepage.', 'button' => '', 'url' => ''],
     ];
+    $rc = function_exists('rf_cards') ? rf_cards() : null;
+    $cards[] = ['kind' => 'tip', 'title' => 'Tip', 'text' => $rc ? $rc['tip'] : 'Busy week? Answer a few extra questions now. They wait in the kitty and post on days you are busy.', 'button' => '', 'url' => ''];
+    if (am_flag('shout_out')) { $cards[] = ['kind' => 'tip', 'title' => 'Tip', 'text' => 'Add a resource shout-out to feature a group you love on your homepage.', 'button' => '', 'url' => '']; }
     $f = (function_exists('am_cfg') ? rtrim((string) am_cfg('public_dir'), '/') : __DIR__) . '/side_cards.json';
     if (is_file($f)) {
         $j = json_decode((string) file_get_contents($f), true);
@@ -79,9 +81,9 @@ function am_side(): string {
     }
     $h = '<aside class="side"><div class="sidecard"><h2>Jump to</h2>' . $back
         . '<a class="sbtn" href="answer.php' . $q . '">Answer a question</a>'
-        . '<a class="sbtn" href="answer.php' . $q . '&amp;only=res">Add a resource shout-out</a>'
-        . ($kL !== '' ? '<a class="sbtn" href="lineup.php?k=' . $kL . '">See and reorder my line-up</a>' : '')
-        . ($kS !== '' ? '<a class="sbtn" href="settings.php?k=' . $kS . '">Post ending settings</a>' : '') . '</div>'
+        . (am_flag('shout_out') ? '<a class="sbtn" href="answer.php' . $q . '&amp;only=res">Add a resource shout-out</a>' : '')
+        . ($kL !== '' && am_flag('lineup') ? '<a class="sbtn" href="lineup.php?k=' . $kL . '">See and reorder my line-up</a>' : '')
+        . ($kS !== '' && am_flag('social_engine') ? '<a class="sbtn" href="settings.php?k=' . $kS . '">Post ending settings</a>' : '') . '</div>'
         . '<div class="sidecard rot" id="rot">';
     $n = 0;
     foreach (array_slice($cards, 0, 8) as $c) {
@@ -104,7 +106,7 @@ function am_side(): string {
         . 'r.onmouseenter=function(){clearInterval(t);};r.onmouseleave=start;go(0);start();})();</script>';
     // bottom row (desktop only, dark green): coming up, links to the client's own site, add-on card
     $b = '';
-    if (function_exists('am_lineup') && function_exists('am_url') && function_exists('am_today')) {
+    if (am_flag('lineup') && function_exists('am_lineup') && function_exists('am_url') && function_exists('am_today')) {
         try {
             $up = ''; $t = am_today();
             foreach (am_lineup(3) as $L) {
@@ -125,7 +127,8 @@ function am_side(): string {
         $sl .= '<a class="sbtn" href="' . am_h((string) $l['url']) . '" target="_blank" rel="noopener">' . am_h((string) $l['label']) . '</a>';
     }
     if ($sl !== '') { $b .= '<div class="bcard"><h2>From your site</h2><p>Jump to a page on your website, handy for sharing.</p>' . $sl . '</div>'; }
-    $b .= '<div class="bcard"><h2>Planning a book launch?</h2><p>Design by Ray Brown can put together a launch kit for you: graphics, a landing page and a posting plan, ready to share.</p><a class="sbtn" href="https://designbyraybrown.com" target="_blank" rel="noopener">Ask about a launch kit</a></div>';
+    $pc = $rc ? $rc['promo'] : ['Planning a book launch?', 'Design by Ray Brown can put together a launch kit for you: graphics, a landing page and a posting plan, ready to share.', 'Ask about a launch kit', 'https://designbyraybrown.com'];
+    $b .= '<div class="bcard"><h2>' . am_h($pc[0]) . '</h2><p>' . am_h($pc[1]) . '</p><a class="sbtn" href="' . am_h($pc[3]) . '" target="_blank" rel="noopener">' . am_h($pc[2]) . '</a></div>';
     $h .= '<div class="bottombar">' . $b . '</div>';
     return $h;
 }

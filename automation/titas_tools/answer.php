@@ -10,7 +10,9 @@ if (!hash_equals(am_page_key(), $k)) { http_response_code(403); am_page('Not ava
 $db = am_db();
 $do = (string) ($_POST['do'] ?? 'start');
 // resources-only mode: skip the question and just add shout-outs (from the page link ?only=res or the "Just add a resource" button)
-$resOnly = ($_GET['only'] ?? '') === 'res' || ($_POST['mode'] ?? '') === 'res' || $do === 'res_new';
+$resOk = rf_on(rf_features(), 'shout_out'); // the Desk's Shout out switch
+if (!$resOk && strncmp($do, 'res', 3) === 0) { $do = 'start'; }
+$resOnly = $resOk && (($_GET['only'] ?? '') === 'res' || ($_POST['mode'] ?? '') === 'res' || $do === 'res_new');
 $skipped = array_values(array_filter(array_map('intval', explode(',', (string) ($_POST['x'] ?? '')))));
 $hidden = '<input type="hidden" name="k" value="' . am_h($k) . '"><input type="hidden" name="x" value="' . am_h(implode(',', $skipped)) . '">' . ($resOnly ? '<input type="hidden" name="mode" value="res">' : '');
 $form = function (string $inner) use (&$hidden) { return '<form method="post" action="answer.php"' . (str_contains($inner, 'type="file"') ? ' enctype="multipart/form-data"' : '') . '>' . $hidden . $inner . '</form>'; };
@@ -61,7 +63,7 @@ function show_question(array $q, bool $isToday, callable $form, callable $btn, s
             . '<label for="t">Your answer</label><textarea id="t" name="text" maxlength="155" aria-describedby="h" required>' . am_h($text) . '</textarea>'
             . '<p class="hint" id="h"><span class="count" id="cnt" aria-hidden="true"></span>A sentence or two is perfect. Tip: tap the microphone on your keyboard and just say it.</p>'
             . '<div class="row">' . $btn('answer', 'Save my answer', 'go') . $btn('skip', 'Skip for now', 'alt') . $btn('done', "I'm done for now", 'quiet') . '</div>')
-        . $form('<p class="hint" style="margin-top:14px">Only have a resource today? ' . $btn('res_new', 'Just add a resource', 'quiet') . '</p>');
+        . ($GLOBALS['resOk'] ? $form('<p class="hint" style="margin-top:14px">Only have a resource today? ' . $btn('res_new', 'Just add a resource', 'quiet') . '</p>') : '');
     $says = $isToday ? am_greeting() . ', Tita! Here is today\'s question.' : 'Here is another one. Take your time.';
     am_page('Daily question', $body, $isToday ? 'half_wave' : 'bust_thinking_smile', $says, pills(am_db()) . ($isToday ? last_post() : ''));
 }
@@ -78,7 +80,7 @@ function show_preview(array $s, callable $form, callable $btn, string $note = ''
 function show_more(string $note, callable $form, callable $btn, string $pose = 'half_wave', string $says = ''): void {
     am_page('Thank you', '<h1>' . am_h($note) . '</h1><p class="q">Want to answer a few more for later?</p>'
         . '<p>Extra answers go in the kitty and post on days you are busy.</p>'
-        . $form('<div class="row">' . $btn('more', 'Yes, next question', 'go') . $btn('res_new', 'Add a resource', 'alt') . $btn('done', "I'm done for now", 'quiet') . '</div>'),
+        . $form('<div class="row">' . $btn('more', 'Yes, next question', 'go') . ($GLOBALS['resOk'] ? $btn('res_new', 'Add a resource', 'alt') : '') . $btn('done', "I'm done for now", 'quiet') . '</div>'),
         $pose, $says, pills(am_db()));
 }
 
@@ -93,7 +95,7 @@ function show_res_more(string $note, callable $form, callable $btn, string $pose
         $pose, $says);
 }
 
-function resource_due(): bool { return am_get('resource_asked_date') !== am_today(); }
+function resource_due(): bool { if (!$GLOBALS['resOk']) { return false; } return am_get('resource_asked_date') !== am_today(); }
 
 function resource_row(int $id): ?array {
     am_res_table();
@@ -286,6 +288,10 @@ try {
             else {
                 $taken = am_get('today_question_date') === am_today();
                 if ($taken && resource_due()) { show_resource_form($form, $btn); break; }
+                if (!$taken && !in_array('ask', (array) am_cfg('jobs'), true)) { // no daily ask email for this client: offer the next banked question right away
+                    $q2 = am_next_question($skipped);
+                    if ($q2) { show_question($q2, false, $form, $btn); break; }
+                }
                 show_more($taken ? "Today's question is taken care of" : 'No question is waiting right now', $form, $btn, 'half_wave',
                     am_greeting() . ', Tita! ' . ($taken ? 'You are all caught up.' : 'Nothing is waiting, but you can bank a few.'));
             }
