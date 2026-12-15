@@ -90,15 +90,15 @@ foreach ($days as $i => $d) {
         $r = $rows[$d][$s] ?? ['name' => '', 'price' => '', 'descr' => '', 'sold_out' => 0, 'series' => ''];
         $p = 's[' . am_h($d) . '][' . $s . ']';
         $body .= '<div class="slot" data-slot="' . $s . '"' . ($s >= $vis ? ' hidden' : '') . '>'
-            . '<div class="np"><input class="f nm" name="' . $p . '[name]" maxlength="80" placeholder="Special ' . ($s + 1) . ' (name)" value="' . am_h($r['name']) . '" aria-label="Special ' . ($s + 1) . ' name">'
+            . '<div class="np"><input class="f nm" name="' . $p . '[name]" maxlength="80" placeholder="Special ' . ($s + 1) . ' name" value="' . am_h($r['name']) . '" aria-label="Special ' . ($s + 1) . ' name">'
             . '<input class="f pr" name="' . $p . '[price]" maxlength="20" placeholder="Price" value="' . am_h($r['price']) . '" aria-label="Special ' . ($s + 1) . ' price"></div>'
             . '<textarea class="ds" name="' . $p . '[desc]" maxlength="220" placeholder="Describe it and say what you want the post to say" aria-label="Special ' . ($s + 1) . ' description">' . am_h($r['descr']) . '</textarea>'
             . '<div class="opts"><label class="chk"><input type="checkbox" class="so" name="' . $p . '[sold]" value="1"' . ($r['sold_out'] ? ' checked' : '') . '> Sold out</label>'
             . '<label class="chk"><input type="checkbox" name="' . $p . '[rep]" value="1"' . ($r['series'] !== '' ? ' checked' : '') . '> Repeat weekly</label></div></div>';
     }
     $body .= '<button type="button" class="alt add" data-add>+ Add another special</button>';
-    $body .= '<div class="lk"><input class="f" name="l[' . am_h($d) . '][title]" maxlength="40" placeholder="Link title (optional), like Full menu" value="' . am_h($m['link_title']) . '" aria-label="Link title">'
-        . '<input class="f" name="l[' . am_h($d) . '][url]" maxlength="200" placeholder="Link (optional), like a menu PDF or order page" value="' . am_h($m['link_url']) . '" aria-label="Link address"></div>'
+    $body .= '<div class="lk"><input class="f" name="l[' . am_h($d) . '][title]" maxlength="40" placeholder="Link title (optional)" value="' . am_h($m['link_title']) . '" aria-label="Link title">'
+        . '<input class="f" name="l[' . am_h($d) . '][url]" maxlength="200" placeholder="Link, like a menu PDF (optional)" value="' . am_h($m['link_url']) . '" aria-label="Link address"></div>'
         . '<button type="button" class="alt" data-gfx>Download this day\'s graphic</button></details>';
 }
 $body .= '<div class="row"><button class="go" name="do" value="save">Save the week</button><button class="alt" name="do" value="copy" formnovalidate>Copy last week into empty days</button></div></form>';

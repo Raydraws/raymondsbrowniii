@@ -199,7 +199,7 @@ body::before{content:"";position:absolute;top:0;left:0;right:0;height:8.3vw;min-
 .side{display:block;grid-column:2;grid-row:1 / span 3;padding-top:40px}
 .hero img.amber{height:190px}
 .says{font-size:20px;padding:14px 20px}
-.card{padding:36px 300px 36px 40px;border-radius:32px}
+.card{padding:36px 40px;border-radius:32px}
 .q{font-size:30px}
 textarea{min-height:200px;font-size:19px}
 .row button{min-width:170px}
