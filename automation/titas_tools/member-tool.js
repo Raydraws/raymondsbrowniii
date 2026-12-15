@@ -10,7 +10,7 @@
   var home = box.getAttribute("data-home") || "/";
   var back = '<a href="' + home.replace(/"/g, "") + '" style="display:inline-flex;align-items:center;gap:6px;background:#1e3550;color:#fff;text-decoration:none;font:700 15px system-ui,sans-serif;border-radius:999px;padding:10px 18px">&larr; Back to your member home</a>';
   if (!pages[tool] || !/^[a-f0-9]{32}$/.test(k)) {
-    box.innerHTML = "<p>This page is just for members. Please open it from your member home.</p><p>" + back + "</p>";
+    box.innerHTML = '<div style="padding:28px 20px;max-width:720px;margin:0 auto;box-sizing:border-box;font:17px/1.5 system-ui,sans-serif;color:#222"><p style="margin:0 0 18px">This page is just for members. Please open it from your member home.</p><p style="margin:0">' + back + "</p></div>";
     return;
   }
   var src = "https://bridge.raymondsbrowniii.com/titas/" + pages[tool][0] + "?k=" + k + (tool === "res" ? "&only=res" : "");
