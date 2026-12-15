@@ -71,3 +71,20 @@ function rf_settings(string $feature): array {
     rf_features();
     return (array) ($GLOBALS['rf_settings'][$feature] ?? []);
 }
+/** Applies the starter set picked in the Desk's gear (settings + question bank) once per choice. Silent on any problem; never blocks a page. */
+function rf_apply_starter(): void {
+    static $done = false;
+    if ($done) { return; }
+    $done = true;
+    try {
+        $ff = rf_features();
+        if ($ff === null || !rf_on($ff, 'social_engine') || !function_exists('am_root') || !function_exists('am_cfg')) { return; }
+        $slug = (string) (rf_settings('social_engine')['starter'] ?? '');
+        if ($slug === '' || !preg_match('/^[a-z0-9-]{1,60}$/', $slug)) { return; }
+        am_cfg(); // loads studio.php
+        if (!function_exists('studio_coll_apply') || !function_exists('studio_read')) { return; }
+        $dir = am_root();
+        if ((string) (studio_read($dir)['collection'] ?? '') === $slug) { return; }
+        studio_coll_apply($dir, $slug, true);
+    } catch (Throwable $e) { /* leave it for the next visit */ }
+}

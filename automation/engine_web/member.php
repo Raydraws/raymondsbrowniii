@@ -9,7 +9,7 @@ $pub = rtrim((string) am_cfg('public_dir'), '/');
 $mf = $pub . '/member.json';
 $m = is_file($mf) ? (json_decode((string) file_get_contents($mf), true) ?: []) : [];
 require_once __DIR__ . '/rsb_flags.php'; // feature switches from the Studio Desk (null = not set up for this client: nothing is hidden)
-$ff = rf_features();
+$ff = rf_features(); rf_apply_starter();
 if (!rf_on($ff, 'member_home')) { http_response_code(403); am_shell('Not available', '<h1>This page is not available</h1><p>Please contact the studio.</p>'); exit; }
 if (!is_array($m['switch_off'] ?? null)) { $m['switch_off'] = []; }
 if (!rf_on($ff, 'analytics')) { $m['switch_off']['sections'] = array_merge((array) ($m['switch_off']['sections'] ?? []), ['traffic']); }

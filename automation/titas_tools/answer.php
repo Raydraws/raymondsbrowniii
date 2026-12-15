@@ -2,6 +2,7 @@
 /** Tita's question page (ported from Amber's). Shown inside her site (Manager-only page) in a frame. */
 require __DIR__ . '/_engine.php';
 require __DIR__ . '/_page.php';
+require_once AM_ENGINE . '/web/rsb_flags.php'; rf_apply_starter(); // starter set chosen in the Studio Desk
 
 $k = (string) ($_REQUEST['k'] ?? '');
 if (!hash_equals(am_page_key(), $k)) { http_response_code(403); am_page('Not available', '<p>This page is not available.</p>'); exit; }
