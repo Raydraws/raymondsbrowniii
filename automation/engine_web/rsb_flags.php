@@ -71,6 +71,10 @@ function rf_settings(string $feature): array {
     rf_features();
     return (array) ($GLOBALS['rf_settings'][$feature] ?? []);
 }
+/** The red-dot alert note Ray set in the Desk for a feature ('' when none). Plain text, 80 characters at most. */
+function rf_note(string $feature): string {
+    return trim((string) (rf_settings($feature)['status_note'] ?? ''));
+}
 /** Applies the starter set picked in the Desk's gear (settings + question bank) once per choice. Silent on any problem; never blocks a page. */
 function rf_apply_starter(): void {
     static $done = false;
