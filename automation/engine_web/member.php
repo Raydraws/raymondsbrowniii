@@ -169,6 +169,11 @@ foreach (array_slice((array) ($m['edit_pages'] ?? []), 0, 3) as $ep) {
 }
 if (!empty($m['files'])) { $tools[] = [(string) ($m['files_title'] ?? 'My files'), 'Your private storage for photos, videos and documents. Add, view, save or delete them any time.', 'files.php?k=' . am_sig('files'), 'Open']; } // member.json "files": true (see files.php)
 if (!empty($m['request_tile'])) { $tools[] = ['Request a site change', 'Tell Ray what you would like added, changed or fixed on your website.', '#message', 'Send a request']; }
+// "My account" then "My shop" always lead the tiles, on every client's member home; the rest keep their order
+$pin = static function (array $t): int { $n = strtolower(trim((string) $t[0])); return $n === 'my account' ? 0 : ($n === 'my shop' ? 1 : 2); };
+$ti = 0; $tools = array_map(static function ($t) use (&$ti) { return [$ti++, $t]; }, $tools);
+usort($tools, static function ($a, $b) use ($pin) { return [$pin($a[1]), $a[0]] <=> [$pin($b[1]), $b[0]]; });
+$tools = array_map(static function ($x) { return $x[1]; }, $tools);
 // owner switches: hide or show a Design by Ray Brown section (needs the page key; sends the owner back to their site)
 $base0 = 'https://bridge.raymondsbrowniii.com/' . trim(dirname($_SERVER['SCRIPT_NAME'] ?? '/amber/member.php'), '/') . '/';
 $secs = ['updates' => 'Updates', 'deals' => 'Member deals', 'events' => 'Events'];
@@ -241,7 +246,7 @@ if ($hide) {
     $bar .= '</p>';
 }
 $bar .= '</div></details>';
-$tIco = ['Answer a question' => 'chat', 'What are the daily upcoming specials?' => 'chat', 'Add a resource shout-out' => 'heart', 'My line-up' => 'list', 'Post ending settings' => 'sliders', 'Animate a post' => 'spark', 'My account' => 'user'];
+$tIco = ['Answer a question' => 'chat', 'What are the daily upcoming specials?' => 'chat', 'Add a resource shout-out' => 'heart', 'My line-up' => 'list', 'Post ending settings' => 'sliders', 'Animate a post' => 'spark', 'My account' => 'user', 'My shop' => 'tag'];
 $h = '<style>.mh h1,.mh h2,.nxt b{font-weight:800!important}.mh h1{margin:0 0 4px}.mh .sub{margin:0 0 18px;color:#2d5a3a}.mstats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 18px}.mstats div{background:#0a6b34;color:#fff;border-radius:18px;padding:14px;text-align:center}.mstats b{display:block;font-size:34px;line-height:1.1}.mstats span{font-size:14px}'
    . '.nxt{background:#f4fff4;border:2px solid #0a6b34;border-radius:18px;padding:14px 16px;margin:0 0 18px}.nxt b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#0a6b34}'
    . '.mt{display:grid;grid-template-columns:1fr;gap:14px;margin:0 0 18px}@media(min-width:700px){.mt{grid-template-columns:repeat(2,1fr)}}@media(min-width:1000px){.mt{grid-template-columns:repeat(4,1fr)}}'
