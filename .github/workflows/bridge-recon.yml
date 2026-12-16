@@ -39,3 +39,10 @@ jobs:
             done
             echo "== grep shop in engine web"; grep -rIl -i "my shop" ~/amber-engine/web ~/bridge.raymondsbrowniii.com/*/ 2>/dev/null | head
           '
+      - name: Jamila Desk connection (switch names only, no keys)
+        run: |
+          ssh -o ConnectTimeout=20 -o BatchMode=yes rsb3b '
+            cd ~/amber-engine/clients/jamila && ls -la flags.php data/flags_*.json 2>&1 | sed "s/^/  /"
+            php -r '"'"'define("AM_CLIENT_DIR",getcwd()); require getenv("HOME")."/amber-engine/web/rsb_flags.php"; $f=rf_features(); if($f===null){echo "NOT CONNECTED (null)\n";exit;} foreach($f as $k=>$v){echo " $k: ".($v?"ON":"off")."\n";} $p=rf_settings("proposals"); echo " proposals.recipients: ".json_encode($p["recipients"]??null)."\n";'"'"' 2>&1 | head -40
+            grep -n "AM_CLIENT_DIR" ~/bridge.raymondsbrowniii.com/jamila/_engine.php 2>&1 | head -3
+          '
