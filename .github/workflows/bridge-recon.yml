@@ -30,3 +30,12 @@ jobs:
             echo "== rsb_flags on bridge?"; ls ~/amber-engine/web/rsb_flags.php; grep -c rsb_flags ~/amber-engine/web/member.php
             echo "== amber member.json keys"; php -r '"'"'$j=json_decode(file_get_contents(getenv("HOME")."/amber-engine/clients/amber/member.json")?:"{}",true); echo implode(",",array_keys((array)$j));'"'"' 2>&1 | head -5
           '
+      - name: Member tiles per client (titles and urls only)
+        run: |
+          ssh -o ConnectTimeout=20 -o BatchMode=yes rsb3b '
+            for f in ~/amber-engine/clients/*/member.json ~/amber-engine/member.json ~/amber-engine/clients/amber/member.json; do
+              [ -f "$f" ] || continue
+              php -r '"'"'$f=$argv[1]; $j=json_decode(file_get_contents($f)?:"{}",true); echo "== $f\n site: ".($j["site"]??"")."\n keys: ".implode(",",array_keys((array)$j))."\n"; foreach((array)($j["tools"]??[]) as $t){ echo " tool: ".($t["title"]??"")." -> ".($t["url"]??"")."\n"; } foreach(["shop","shop_url","store","store_url"] as $k){ if(isset($j[$k])) echo " $k: ".json_encode($j[$k])."\n"; }'"'"' "$f"
+            done
+            echo "== grep shop in engine web"; grep -rIl -i "my shop" ~/amber-engine/web ~/bridge.raymondsbrowniii.com/*/ 2>/dev/null | head
+          '
