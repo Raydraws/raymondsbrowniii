@@ -48,6 +48,4 @@ jobs:
           '
       - name: Live member-boot.js
         run: |
-          ssh -o ConnectTimeout=20 -o BatchMode=yes rsb3b 'ls -la ~/bridge.raymondsbrowniii.com/amber/member-boot.js; cat ~/bridge.raymondsbrowniii.com/amber/member-boot.js' > live-boot.js; head -3 live-boot.js
-      - uses: actions/upload-artifact@v4
-        with: { name: live-boot, path: live-boot.js }
+          ssh -o ConnectTimeout=20 -o BatchMode=yes rsb3b 'ls -la ~/bridge.raymondsbrowniii.com/amber/member-boot.js; echo BOOTSTART; cat ~/bridge.raymondsbrowniii.com/amber/member-boot.js; echo BOOTEND'
