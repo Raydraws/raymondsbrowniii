@@ -33,7 +33,7 @@ jobs:
       - name: Member tiles per client (titles and urls only)
         run: |
           ssh -o ConnectTimeout=20 -o BatchMode=yes rsb3b '
-            for f in ~/amber-engine/clients/*/member.json ~/amber-engine/member.json ~/amber-engine/clients/amber/member.json; do
+            for f in ~/bridge.raymondsbrowniii.com/*/member.json; do
               [ -f "$f" ] || continue
               php -r '"'"'$f=$argv[1]; $j=json_decode(file_get_contents($f)?:"{}",true); echo "== $f\n site: ".($j["site"]??"")."\n keys: ".implode(",",array_keys((array)$j))."\n"; foreach((array)($j["tools"]??[]) as $t){ echo " tool: ".($t["title"]??"")." -> ".($t["url"]??"")."\n"; } foreach(["shop","shop_url","store","store_url"] as $k){ if(isset($j[$k])) echo " $k: ".json_encode($j[$k])."\n"; }'"'"' "$f"
             done
