@@ -5,8 +5,10 @@
   var b = document.getElementById("mh-box");
   if (!b) { return; }
   var k = b.getAttribute("data-k");
-  var base = "https://bridge.raymondsbrowniii.com/amber/member.php?k=" + encodeURIComponent(k) + "&frag=1&n=there";
-  var who = "";
+  var root = b.getAttribute("data-base") || "";
+  if (!/^https:\/\/bridge\.raymondsbrowniii\.com\/[a-z0-9_-]+\/$/.test(root)) { root = "https://bridge.raymondsbrowniii.com/amber/"; } // only this bridge, one client folder
+  var base = root + "member.php?k=" + encodeURIComponent(k) + "&frag=1&n=there";
+  var who = "", user = ""; // first name and username of whoever is logged in (from Joomla's profile page)
   var st = document.createElement("style");
   st.textContent = ".pagenavigation{display:none!important}";
   document.head.appendChild(st);
@@ -25,7 +27,7 @@
     { sel: "#dbar", t: "The Design by Ray Brown toolbar", x: "Updates, member deals and events from Ray will appear here. Tap Minimize to tuck it away, and Open the DBRB Toolbar to bring it back." },
     { sel: ".mstats", t: "Your numbers", x: "Answers posted so far, answers waiting in the kitty (saved up for busy days), and your day streak." },
     { sel: ".nxt", t: "Posting next", x: "A peek at what goes out next, so you always know what is coming." },
-    { sel: ".mt", t: "Your tools", x: "Answer a question, add a resource shout-out, reorder your line-up or change your settings. More tools will appear in this space as they are built." },
+    { sel: ".mt", t: "Your tools", x: "Everything you can do from here lives in these boxes. Tap Open on any of them. More tools will appear in this space as they are built." },
     { sel: "#dbar label.ob", t: "Message Ray", x: "Have a question or want something changed? Tap this button and write to Ray without leaving the page." },
     { sel: ".acct", t: "Your account", x: "Your plan and renewal date live here, along with your project start date, balance and invoices when there is something to show. Tap Need a hand? any time." },
     { t: "You are all set", x: "That is the whole tour. Tap Help at the top right to see it again. We will keep adding to this page." }
@@ -154,7 +156,8 @@
     return fetch(url, opt).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw e; });
   }
   function load(n) {
-    tf(base, 9000).then(function (r) {
+    var u = base + (who ? "&n=" + encodeURIComponent(who) : "") + (user ? "&u=" + encodeURIComponent(user) : "");
+    tf(u, 9000).then(function (r) {
       if (!r.ok) { throw new Error("status"); }
       return r.text();
     }).then(function (h) {
@@ -171,8 +174,46 @@
       var d = new DOMParser().parseFromString(t, "text/html");
       var m = (d.body.textContent || "").match(/Name:\s*(.+?)\s*Username:/);
       if (m) { who = m[1].trim().split(" ")[0]; hi(); }
+      var un = (d.body.textContent || "").match(/Username:\s*(\S+)/);
+      if (un) { user = un[1]; }
+      if ((m || un) && !frame) { load(0); } // reload once with who is signed in, so per-person items (like a proposal) show for the right people
     }).catch(function () { if (n < 2) { prof(n + 1); } });
   }
+  /* Tools that live on the bridge (My files, Edit my page) open right here inside the site, in place of the member home,
+     with a Back button above them. The browser's own Back button works too. */
+  var ORIGIN = "https://bridge.raymondsbrowniii.com", frame = null;
+  function backHome() {
+    if (!frame) { return; }
+    frame = null;
+    b.innerHTML = "<p>Loading your member home...</p>";
+    load(0);
+    b.scrollIntoView({ block: "start" });
+  }
+  function openTool(url, title) {
+    b.innerHTML = '<div class="mh-in" style="margin:0 0 14px"><button type="button" class="mh-back" style="' + BTN + '">\u2190 Back to your member home</button></div>'
+      + '<iframe style="display:block;width:100%;height:85vh;min-height:520px;border:0;border-radius:14px;background:#f5f5f2" allow="fullscreen"></iframe>';
+    frame = b.querySelector("iframe");
+    frame.title = title;
+    frame.src = url;
+    b.querySelector(".mh-back").onclick = function () { if (history.state && history.state.mhTool) { history.back(); } else { backHome(); } };
+    try { history.pushState({ mhTool: 1 }, ""); } catch (e) {}
+    b.scrollIntoView({ block: "start" });
+  }
+  window.addEventListener("popstate", function () { backHome(); });
+  window.addEventListener("message", function (e) {
+    if (e.origin !== ORIGIN || !frame || e.source !== frame.contentWindow) { return; }
+    var h = e.data && e.data.mhH;
+    if (typeof h === "number" && h > 200 && h < 200000) { frame.style.height = Math.ceil(h) + "px"; }
+  });
+  b.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest ? e.target.closest("a") : null;
+    if (!a || !b.contains(a)) { return; }
+    var href = a.href || "";
+    if (href.indexOf(root) !== 0 || !/\/(files|pages)\.php\?/.test(href)) { return; }
+    e.preventDefault();
+    var t = a.closest(".t"), h2 = t ? t.querySelector("h2") : null;
+    openTool(href, h2 ? h2.textContent.trim() : "Member tool");
+  });
   load(0);
   prof(0);
 })();
