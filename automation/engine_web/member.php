@@ -19,6 +19,7 @@ if (!rf_on($ff, 'message_ray')) { $m['request_tile'] = false; }
 $name = trim((string) ($m['name'] ?? '')) ?: 'there';
 $who = trim((string) preg_replace('/[^\p{L}\p{M}\' -]/u', '', (string) ($_GET['n'] ?? ''))); // first name of whoever is logged in on the client site
 $who = mb_substr(preg_split('/\s+/', $who)[0] ?? '', 0, 30);
+$GLOBALS['mh_who'] = $who; $GLOBALS['mh_user'] = mb_substr((string) preg_replace('/[^A-Za-z0-9._@-]/', '', (string) ($_GET['u'] ?? '')), 0, 60); // who is logged in on the client site
 if ($who !== '') { $name = $who; }
 $plan = trim((string) ($m['plan'] ?? '')) ?: 'Your website by Design by Ray Brown';
 $note = trim((string) ($m['note'] ?? ''));
@@ -32,12 +33,21 @@ function mh_featured(array $m): string {
         $on = false;
         foreach ((array) ($m['proposals'] ?? []) as $pp) { if (is_array($pp) && (string) ($pp['key'] ?? '') === (string) $f['proposal'] && empty($pp['off'])) { $on = true; } }
         if (!$on) { return ''; }
+        $hl = '';
+        if (rf_features() !== null) { // managed from the Desk: only the listed people see a proposal, and the bar takes the Desk's highlight color
+            $ps = rf_settings('proposals');
+            $rc = array_filter(array_map('trim', explode(',', mb_strtolower((string) ($ps['recipients'] ?? '')))));
+            $me = array_filter([mb_strtolower((string) ($GLOBALS['mh_who'] ?? '')), mb_strtolower((string) ($GLOBALS['mh_user'] ?? ''))]);
+            if (!array_intersect($rc, $me)) { return ''; }
+            $hl = preg_match('/^#[0-9a-f]{6}$/i', (string) ($ps['highlight'] ?? '')) ? (string) $ps['highlight'] : '#ee4b25';
+        }
         $f['url'] = 'https://bridge.raymondsbrowniii.com/' . trim(dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/')), '/') . '/proposal.php?k=' . am_sig('proposal') . '&p=' . rawurlencode((string) $f['proposal']);
     }
     if (!preg_match('#^https://#i', (string) ($f['url'] ?? ''))) { return ''; }
-    return '<div style="border:2px solid #0a6b34;border-radius:18px;padding:18px 20px;margin:0 0 16px;background:#fff;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between" class="ft">'
-        . '<div style="flex:1 1 320px"><p style="margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#0a6b34">' . am_h((string) ($f['label'] ?? 'New for you')) . '</p>'
-        . '<h2 style="margin:0 0 6px;font-size:22px">' . am_h((string) $f['title']) . '</h2><p style="margin:0">' . am_h((string) ($f['text'] ?? '')) . '</p></div>'
+    $c = (isset($hl) && $hl !== '') ? $hl : '#0a6b34'; $bg = (isset($hl) && $hl !== '') ? 'background:' . $hl . '1f' : 'background:#fff';
+    return '<div style="border:2px solid ' . $c . ';border-radius:18px;padding:18px 20px;margin:0 0 16px;' . $bg . ';display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between" class="ft">'
+        . '<div style="flex:1 1 320px"><p style="margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:' . $c . '">' . am_h((string) ($f['label'] ?? 'New for you')) . '</p>'
+        . '<h2 style="margin:0 0 6px;font-size:22px;color:' . $c . '">' . am_h((string) $f['title']) . '</h2><p style="margin:0">' . am_h((string) ($f['text'] ?? '')) . '</p></div>'
         . '<div style="display:flex;flex-wrap:wrap;gap:10px"><a class="mb" href="' . am_h((string) $f['url']) . '" target="_blank" rel="noopener">' . am_h((string) ($f['button'] ?? 'Open')) . '</a></div></div>'; // one button: the proposal page itself has the comment box
 }
 function mh_also(array $m): string {
@@ -124,7 +134,7 @@ try {
 } catch (Throwable $e) { }
 if (isset($_GET['embed'])) { // super-user helper: ready-to-paste Joomla snippet (put it in a Registered-only article)
     $src = 'https://bridge.raymondsbrowniii.com/' . trim(dirname($_SERVER['SCRIPT_NAME']), '/') . '/member.php?k=' . $k . '&frag=1';
-    $code = '<div id="mh-box"><p>Loading your member home...</p></div><script>(function(){var b=document.getElementById("mh-box"),u="' . $src . '";function go(n){fetch(u+(n?"&n="+encodeURIComponent(n):"")).then(function(r){return r.text();}).then(function(h){b.innerHTML=h;}).catch(function(){b.innerHTML="<p>Could not load. Please refresh the page.</p>";});}fetch("/index.php?option=com_users&view=profile",{credentials:"same-origin"}).then(function(r){return r.text();}).then(function(t){var d=new DOMParser().parseFromString(t,"text/html"),m=(d.body.textContent||"").match(/Name:\\s*(.+?)\\s*Username:/);go(m?m[1].trim().split(" ")[0]:"");}).catch(function(){go("");});})();</script>';
+    $code = '<div id="mh-box"><p>Loading your member home...</p></div><script>(function(){var b=document.getElementById("mh-box"),u="' . $src . '";function go(n,x){fetch(u+(n?"&n="+encodeURIComponent(n):"")+(x?"&u="+encodeURIComponent(x):"")).then(function(r){return r.text();}).then(function(h){b.innerHTML=h;}).catch(function(){b.innerHTML="<p>Could not load. Please refresh the page.</p>";});}fetch("/index.php?option=com_users&view=profile",{credentials:"same-origin"}).then(function(r){return r.text();}).then(function(t){var d=new DOMParser().parseFromString(t,"text/html"),m=(d.body.textContent||"").match(/Name:\\s*(.+?)\\s*Username:/);var q=(d.body.textContent||"").match(/Username:\\s*(\\S+)/);go(m?m[1].trim().split(" ")[0]:"",q?q[1]:"");}).catch(function(){go("");});})();</script>';
     am_shell('Embed code', '<h1>Embed code</h1><p>Paste this into a Joomla article (Code view) whose Access is set to Registered.</p><textarea id="ec" readonly rows="6" style="width:100%;box-sizing:border-box" onclick="this.select()">' . am_h($code) . '</textarea>');
     exit;
 }

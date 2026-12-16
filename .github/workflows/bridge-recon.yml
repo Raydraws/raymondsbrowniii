@@ -19,13 +19,14 @@ jobs:
           printf '%s\n' "$SSH_CONFIG" > ~/.ssh/config
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/ci_key ~/.ssh/config ~/.ssh/known_hosts
-      - name: Print files (changes nothing)
+      - name: Amber layout (names and code only, no secret values)
         run: |
           ssh -o ConnectTimeout=20 -o BatchMode=yes rsb3b '
-            B=~/bridge.raymondsbrowniii.com/amber
-            for f in answer.php _page.php _engine.php lineup.php member-tool.js; do
-              echo "@@FILE $f"; base64 -w0 $B/$f; echo; echo "@@END"
-            done
-            echo "@@FILE titas_engine"; cat ~/bridge.raymondsbrowniii.com/titas/_engine.php ~/bridge.raymondsbrowniii.com/titas/member.json | base64 -w0; echo; echo "@@END"
-            grep -l "gmail\|ig_token\|password" $B/answer.php $B/_page.php || echo "no-secret-words"
+            echo "== ls amber-engine"; ls -la ~/amber-engine | head -30
+            echo "== ls amber-engine/clients"; ls ~/amber-engine/clients 2>&1 | head
+            echo "== ls amber folder"; ls ~/bridge.raymondsbrowniii.com/amber | head -40
+            echo "== amber _engine.php"; sed -E "s/(pass|secret|token|key)[^,;]*([=:>]).*/\1 [hidden]/I" ~/bridge.raymondsbrowniii.com/amber/_engine.php | head -40
+            echo "== am_cfg"; grep -n "function am_cfg" -A14 ~/amber-engine/lib/core.php | head -30
+            echo "== rsb_flags on bridge?"; ls ~/amber-engine/web/rsb_flags.php; grep -c rsb_flags ~/amber-engine/web/member.php
+            echo "== amber member.json keys"; php -r '"'"'$j=json_decode(file_get_contents(getenv("HOME")."/amber-engine/clients/amber/member.json")?:"{}",true); echo implode(",",array_keys((array)$j));'"'"' 2>&1 | head -5
           '
