@@ -28,7 +28,8 @@ function rf_features(): ?array {
     static $memo = false;
     if ($memo !== false) { return $memo; }
     // keys live in <client folder>/flags.php (returns an array), so the client's config.php is never touched; am_cfg is the fallback
-    $c = (defined('AM_CLIENT_DIR') && is_file(AM_CLIENT_DIR . '/flags.php')) ? (array) (require AM_CLIENT_DIR . '/flags.php') : [];
+    $fd = defined('AM_CLIENT_DIR') ? AM_CLIENT_DIR : dirname(__DIR__); // Amber is the engine's own root folder (no clients/ subfolder), so her keys sit beside config.php
+    $c = is_file($fd . '/flags.php') ? (array) (require $fd . '/flags.php') : [];
     $get = function (string $k) use ($c) { return $c[$k] ?? (function_exists('am_cfg') ? am_cfg($k) : null); };
     $url = trim((string) $get('flags_url'));
     $site = (int) $get('flags_site');

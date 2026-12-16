@@ -10,9 +10,10 @@ case "$CL" in ''|*[!a-z0-9_-]*) echo "Usage: bash $0 <client folder, e.g. amber>
 case "$SITE" in ''|*[!0-9]*) echo "Usage: bash $0 <client folder, e.g. amber> <desk site number>"; exit 1;; esac
 KEY="$(pbpaste | tr -d '[:space:]')"; printf '%s' "$KEY" | grep -Eq '^[0-9a-f]{48}$' || { echo "Clipboard does not hold a 48-character site key. Copy it from the Desk first."; exit 1; }
 DESK="${DESK_URL:-https://designbyraybrown.com/index.php?option=com_ajax&plugin=dbrbdesk&group=system&format=raw}"
+CD="~/amber-engine/clients/$CL"; [ "$CL" = amber ] && CD="~/amber-engine" # Amber is the engine root itself, not a clients/ folder
 SSH(){ ssh -o ConnectTimeout=20 -o ServerAliveInterval=10 -o BatchMode=yes rsb3b "$@"; }
 retry(){ local n=0; until "$@"; do n=$((n+1)); [ "$n" -ge 4 ] && return 1; echo "  (connection hiccup, retry $n)"; sleep $((n*4)); done; }
-SSH "test -d ~/amber-engine/clients/$CL" || { echo "No client folder ~/amber-engine/clients/$CL on the bridge. (Checked: it must exist before it can be connected.)"; exit 1; }
+SSH "test -d $CD" || { echo "No client folder $CD on the bridge. (Checked: it must exist before it can be connected.)"; exit 1; }
 SSH "test -f ~/amber-engine/web/rsb_flags.php && grep -q rsb_flags ~/amber-engine/web/member.php" || { echo "The bridge does not have the switch-aware member page yet. Run the Engine files workflow (apply) first."; exit 1; }
 T=$(date +%Y%m%d-%H%M%S)
 echo "1/3 fetching $CL's current list from the Desk (nothing is switched on yet)"
@@ -28,5 +29,5 @@ printf "Type yes to connect %s, anything else to stop: " "$CL"; read -r A < "${C
 [ "$A" = yes ] || { echo "Stopped. Nothing was changed."; exit 0; }
 echo "2/3 connecting"
 printf '<?php return ["flags_url"=>"%s","flags_site"=>%s,"flags_secret"=>"%s"];\n' "$DESK" "$SITE" "$KEY" \
-  | SSH "umask 077; cd ~/amber-engine/clients/$CL && { [ -f flags.php ] && cp -a flags.php ~/_engine-backup-flags-$CL-$T.php || true; } && cat > flags.php.new && php -l flags.php.new >/dev/null && mv flags.php.new flags.php && rm -f data/flags_$SITE.json data/flags_$SITE.try && echo connected"
-echo "3/3 done. Disconnect any time:  ssh rsb3b 'rm ~/amber-engine/clients/$CL/flags.php'"
+  | SSH "umask 077; cd $CD && { [ -f flags.php ] && cp -a flags.php ~/_engine-backup-flags-$CL-$T.php || true; } && cat > flags.php.new && php -l flags.php.new >/dev/null && mv flags.php.new flags.php && rm -f data/flags_$SITE.json data/flags_$SITE.try && echo connected"
+echo "3/3 done. Disconnect any time:  ssh rsb3b 'rm $CD/flags.php'"
